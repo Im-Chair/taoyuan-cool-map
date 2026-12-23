@@ -1,0 +1,87 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<title>桃園涼爽地圖</title>
+<meta name="claude:search" content="桃園涼爽地圖：全桃園 13 個行政區的互動地圖，一區一個分頁。道路檢視依樹蔭、行道樹密度與地表溫度分級上色並標出涼適點，公園檢視依樹蔭與地表溫度為公園上色，可篩選設施、搜尋與排序，都能疊上普查樹木；「全市」頁是 13 區比較表。可切換深淺色的 Canvas 地圖，又稱涼爽路徑圖、樹蔭地圖、都市熱島地圖。">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@400;500;700;900&display=swap">
+<link rel="stylesheet" href="style.css">
+</head>
+<body data-view="roads">
+<header class="site">
+  <div class="w site-row"><a class="brand" href="#city">桃園涼爽地圖</a></div>
+  <nav class="districts w" id="district-nav" aria-label="行政區"></nav>
+  <nav class="views w" id="view-nav" aria-label="道路或公園" hidden>
+    <a data-kind="roads" href="#taoyuan">道路</a>
+    <a data-kind="parks" href="#taoyuan-parks">公園</a>
+  </nav>
+</header>
+
+<main>
+  <p class="w boot" id="boot" role="status">資料載入中…</p>
+
+  <!-- 全市比較頁 -->
+  <div id="page-city" hidden>
+    <div class="w head"><h1 id="city-title">全桃園 13 區比較</h1><p id="city-summary"></p></div>
+    <div class="w">
+      <p class="hint">點欄位名稱排序，點區名看地圖。表格可左右捲動。</p>
+      <div class="table-wrap"><table id="city-table"></table></div>
+    </div>
+    <div class="w method-slot" id="city-method"></div>
+  </div>
+
+  <!-- 行政區頁（道路與公園共用版面） -->
+  <div id="page-district" hidden>
+    <div class="w head"><h1 id="title"></h1><p id="subtitle"></p></div>
+
+    <div id="map" tabindex="0" role="application">
+      <canvas id="cv"></canvas>
+      <div class="load" id="load" hidden role="status"></div>
+      <div class="z">
+        <button type="button" id="zoom-in" aria-label="放大">+</button>
+        <button type="button" id="zoom-out" aria-label="縮小">−</button>
+        <button type="button" id="zoom-all" class="t">全區</button>
+      </div>
+      <div id="info" hidden aria-live="polite">
+        <button type="button" id="info-close" aria-label="關閉資訊面板">×</button>
+        <div id="info-body"></div>
+      </div>
+    </div>
+
+    <div class="w controls">
+      <div class="tabs" id="mode-tabs"></div>
+      <p class="hint" id="mode-note" hidden></p>
+      <div class="chips" id="legend"></div>
+      <div class="chips" id="filters"></div>
+      <div class="chips" id="tree-bar" hidden>
+        <button type="button" id="tree-on" aria-pressed="false">普查樹木</button>
+        <button type="button" id="tree-bad" aria-pressed="false" hidden>只看有狀況的樹</button>
+      </div>
+      <div class="chips tree-legend" id="tree-legend" hidden>
+        <span><svg viewBox="0 0 12 12" aria-hidden="true" style="fill:var(--g1)"><circle cx="6" cy="6" r="4.5"/></svg>良好</span>
+        <span><svg viewBox="0 0 12 12" aria-hidden="true"><path d="M2 2l8 8M10 2l-8 8" style="fill:none;stroke:var(--g2);stroke-width:2.8;stroke-linecap:round"/></svg>枯死</span>
+        <span><svg viewBox="0 0 12 12" aria-hidden="true" style="fill:var(--g3)"><path d="M6 .8l5.6 10H.4z"/></svg>斷頭</span>
+        <span><svg viewBox="0 0 12 12" aria-hidden="true" style="fill:var(--g4)"><path d="M6 0l6 6-6 6-6-6z"/></svg>不良</span>
+        <span><svg viewBox="0 0 12 12" aria-hidden="true" style="fill:var(--g5)"><path d="M1.5 1.5h9v9h-9z"/></svg>危木</span>
+      </div>
+      <p class="hint" id="hint"></p>
+    </div>
+
+    <div id="sections"></div>
+    <div class="w method-slot" id="district-method"></div>
+  </div>
+</main>
+
+<script src="js/format.js"></script>
+<script src="js/text.js"></script>
+<script src="js/data.js"></script>
+<script src="js/trees.js"></script>
+<script src="js/map.js"></script>
+<script src="js/roads.js"></script>
+<script src="js/parks.js"></script>
+<script src="js/city.js"></script>
+<script src="js/method.js"></script>
+<script src="js/app.js"></script>
+</body>
+</html>

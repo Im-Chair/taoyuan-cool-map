@@ -1,0 +1,148 @@
+{
+ "version": "2026-12-23b",
+ "note": "最終採用值；執行時以 tools/build/config.json 為準。worldcover_version 是前一版，只供對照。",
+ "road": {
+  "buffer_m": 20,
+  "shade_buffer_m": 10,
+  "metrics": {
+   "shade": "c5_10（Meta CHM v2，樹高 5 m 以上占比 %，兩側 10 m）",
+   "green": "wcg（WorldCover 樹木+灌叢+草地+農地占比 %），兩側 20 m",
+   "heat": "lst（地溫分級 0-6 平均）"
+  },
+  "tree_10": 10,
+  "tree_15": 15,
+  "tree_30": 30,
+  "green_20": 10,
+  "green_40": 35,
+  "raw_quantile_match": {
+   "tree_10": 15.1,
+   "tree_15": 19.2,
+   "tree_30": 31.8
+  },
+  "order": [
+   "1: tree>=tree_30 且 lst<=mean",
+   "2: tree>=tree_15",
+   "3: wcg>=green_40",
+   "4: tree<tree_10 且 wcg<green_20 且 lst>=hot_min",
+   "0: 其餘",
+   "null: 缺樹木/綠色覆蓋，或結果取決於地溫而地溫缺值"
+  ]
+ },
+ "heat": {
+  "baseline": "市府 5 公里範圍（原市府 5 公里涼爽地圖路段，原點校正後），固定常數，全市共用",
+  "mean": 4.491,
+  "hot_min": 5.014,
+  "not_hotter_than_average": "lst <= mean",
+  "hottest_third": "lst >= hot_min"
+ },
+ "priority": {
+  "rule": "分類 4，且 店家機構數/(段長+30 m) 在全市分類 4 路段中依長度排前 25%",
+  "poi_buffer_m": 40,
+  "poi_min_confidence": 0.6,
+  "length_offset_m": 30
+ },
+ "park": {
+  "metrics": {
+   "shade": "c5_land（樹高 5 m 以上占比，分母扣水面）",
+   "green": "wcg"
+  },
+  "tree_15": 16,
+  "tree_30": 35,
+  "green_50": 15,
+  "raw_quantile_match": {
+   "tree_15": 16.4,
+   "tree_30": 34.6
+  },
+  "min_px": 4,
+  "small_buffer_m": 10
+ },
+ "fuxing": "無地溫：道路不分級，樹蔭與綠覆照算；公園照常分級",
+ "worldcover_version": {
+  "version": "2026-12-23",
+  "road": {
+   "buffer_m": 20,
+   "metrics": {
+    "shade": "tree（WorldCover 樹木覆蓋占比 %）",
+    "green": "wcg（WorldCover 樹木+灌叢+草地+農地占比 %）",
+    "heat": "lst（地溫分級 0-6 平均）"
+   },
+   "tree_10": 40,
+   "tree_15": 50,
+   "tree_30": 75,
+   "green_20": 10,
+   "green_40": 35,
+   "raw_quantile_match": {
+    "tree_10": 37.5,
+    "tree_15": 48.0,
+    "tree_20": 57.1,
+    "tree_30": 73.1,
+    "green_20": 10.4,
+    "green_40": 35.5
+   },
+   "order": [
+    "1: tree>=tree_30 且 lst<=mean",
+    "2: tree>=tree_15",
+    "3: wcg>=green_40",
+    "4: tree<tree_10 且 wcg<green_20 且 lst>=hot_min",
+    "0: 其餘",
+    "null: 缺樹木/綠色覆蓋，或結果取決於地溫而地溫缺值"
+   ],
+   "recommended_merge": {
+    "map": {
+     "1": "1",
+     "2": "23",
+     "3": "23",
+     "0": "0",
+     "4": "4"
+    },
+    "status": "建議，尚未採用"
+   }
+  },
+  "heat": {
+   "baseline": "全市所有可步行道路、以段長加權（metrics.heat_baseline）",
+   "not_hotter_than_average": "lst <= mean",
+   "hottest_third": "lst >= hot_min；p667 恰為大量同值時，>=p667 與 >p667 取長度占比較接近 1/3 者",
+   "reference_city_hall_area_only": {
+    "mean": 4.492,
+    "p667": 5.0,
+    "share_ge_p667": 0.431,
+    "share_gt_p667": 0.289,
+    "hot_min": 5.016
+   }
+  },
+  "priority": {
+   "rule": "分類 4 且段中點所在村里人口密度 >= dens_p75",
+   "dens_p75": 19363.5,
+   "unit": "人/km2",
+   "basis": "516 個有人口資料的里；115 年新設 13 里無資料，不判定優先"
+  },
+  "display": {
+   "tree_layer_breaks": [
+    10,
+    40,
+    75
+   ],
+   "tree_layer_note": "名稱用「10 公尺樹木覆蓋」，不要標成樹蔭比例",
+   "heat_layer": "直接用分級平均；原溫差 -2/-0.5/+0.5/+1 度約對應 3.0/4.0/5.3/6.0"
+  },
+  "park": {
+   "metrics": {
+    "shade": "tree_land（樹木覆蓋／非水域）",
+    "green": "wcg"
+   },
+   "tree_15": 45,
+   "tree_30": 70,
+   "green_50": 15,
+   "min_px": 4,
+   "small_buffer_m": 10,
+   "raw_quantile_match": {
+    "tree_15": 43.9,
+    "tree_30": 70.2,
+    "green_50": 14.3
+   },
+   "shade_grade_reliable": false,
+   "recommended": "不出 1-4 級；只分 wcg>=15 有綠、<15 缺綠，另列普查株數；尚未採用"
+  },
+  "fuxing": "無地溫：classify_road 多回傳 null；建議只顯示樹木覆蓋圖層，不做分級"
+ }
+}
