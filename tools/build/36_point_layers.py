@@ -45,7 +45,7 @@ def tree_obs(path):
 LAYERS = {
     'protected_trees': ('protected_trees_csv', protected_trees, 'species', '桃園市政府農業局 桃園市受保護樹木'),
     'air_zones': ('air_zones_csv', air_zones, 'type', '桃園市政府環境保護局 桃園市空氣品質淨化區相關資訊'),
-    'tree_obs': ('tree_obs_csv', tree_obs, 'species', '交通部高速公路局 國道植物生態調查資料；GBIF 開放授權植物出現紀錄'),
+    'tree_obs': ('tree_obs_csv', tree_obs, 'species', '交通部高速公路局 國道植物生態調查資料；GBIF 植物出現紀錄（CC BY-NC 4.0、CC0、CC BY 4.0）'),
 }
 GROUPED = {'tree_obs'}                                    # 一點多筆紀錄的圖層
 
