@@ -3,7 +3,7 @@
 (function (CM) {
   'use strict';
   const COLOR_VARS = ['ink', 'bg', 'sub', 'land', 'out', 'water', 'rail', 'mw', 'road', 'line',
-    'c0', 'c1', 'c2', 'c3', 'c4', 'c5', 'p', 't1', 't2', 't3', 't4', 't5', 'g1', 'g2', 'g3', 'g4', 'g5'];
+    'c0', 'c1', 'c2', 'c3', 'c4', 'c5', 'p', 't1', 't2', 't3', 't4', 't5', 'g1', 'g2', 'g3', 'g4', 'g5', 's1', 's2', 'pt1', 'pt2', 'az1', 'az2', 'ob', 'ob2'];
   const MAX_SCALE = 3;
 
   function createMap(box, canvas) {
@@ -163,7 +163,13 @@
       pointers.set(e.pointerId, position(e));
       pinch = null; view.touched = true;
     });
+    // 滑鼠停在地圖上（未按住）時回報位置；view.onHover(null) 表示收起提示
+    const hover = (x, y) => view.onHover && view.onHover(x, y);
+    canvas.addEventListener('pointerleave', () => hover(null));
+    canvas.addEventListener('pointerdown', () => hover(null));
+    canvas.addEventListener('wheel', () => hover(null), { passive: true });
     canvas.addEventListener('pointermove', e => {
+      if (e.pointerType === 'mouse' && !pointers.size) hover(...position(e));
       const old = pointers.get(e.pointerId);
       if (!old) return;
       const now = position(e);

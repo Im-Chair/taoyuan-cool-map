@@ -9,7 +9,13 @@ body{--bg:light-dark(#fff,#10181b);--ink:light-dark(#14262b,#eaf1f0);--sub:light
 --c1:light-dark(#0067a8,#4db5ff);--c2:light-dark(#57aecf,#2a83ab);--c3:light-dark(#7d9b2d,#9dbb4a);--c0:light-dark(#b9b8b0,#57666a);--c4:light-dark(#f08a5b,#c45a34);--c5:light-dark(#c8230f,#ff6a4d);--p:light-dark(#6f2bb0,#cda2ff);
 --accent:var(--c1);
 /* 普查樹木 */
---g1:light-dark(#1c1f22,#fafbfc);--g2:light-dark(#007876,#00adfc);--g3:light-dark(#945900,#fcb100);--g4:light-dark(#f024e9,#fa3299);--g5:light-dark(#bf2645,#ff4f19)}
+--g1:light-dark(#1c1f22,#fafbfc);--g2:light-dark(#007876,#00adfc);--g3:light-dark(#945900,#fcb100);--g4:light-dark(#f024e9,#fa3299);--g5:light-dark(#bf2645,#ff4f19);
+/* 校園樹木：圓環與外框 */
+--s1:light-dark(#ffd400,#ffe14a);--s2:light-dark(#2e2100,#000000);
+/* 受保護樹木（星形）、空氣品質淨化區（六角形） */
+--pt1:light-dark(#00d6c4,#3cf2e0);--pt2:light-dark(#00302b,#000000);--az1:light-dark(#2b45ff,#6d80ff);--az2:light-dark(#000a4d,#000000);
+/* 喬木觀察紀錄（倒三角）與襯邊 */
+--ob:light-dark(#6b320c,#f6cfae);--ob2:light-dark(#ffffff,#43200a)}
 body[data-view=parks]{--bg:light-dark(#fff,#101a14);--ink:light-dark(#13291c,#eaf3ec);--sub:light-dark(#4d6155,#a6b9ac);--line:light-dark(#d5dfd8,#2c3c32);
 --land:light-dark(#f4f3ec,#18231c);--out:light-dark(#e4e4dc,#0d140f);--water:light-dark(#b3d8ea,#1e4457);--road:light-dark(#fff,#33433a);--mw:light-dark(#dcdad0,#4a5b50);--rail:light-dark(#8a8d88,#7f8d84);
 --c1:light-dark(#0b6b34,#3ecb78);--c2:light-dark(#5aa845,#2c8f4c);--c3:light-dark(#b9cf5b,#9aa83c);--c4:light-dark(#df5528,#ff7a4f);--c5:light-dark(#8d86a8,#8f88b5);--c0:light-dark(#c3ccbf,#46564b);--p:light-dark(#5b2da3,#cda2ff);
@@ -62,7 +68,11 @@ h3{font-size:18px;margin:14px 0 4px}
 #info i{font-style:normal;font-weight:700}
 #info .near{display:block;width:100%;min-height:44px;text-align:start;border:0;border-top:1px solid var(--line);padding:4px 0}
 #info small{color:var(--sub)}
+#info .obs{border-top:1px solid var(--line);padding:4px 0;overflow-wrap:anywhere}
+#info em{font-style:italic}
 @media(max-width:600px){#info{left:8px;right:8px;bottom:8px;max-width:none;max-height:46%}}
+
+#tip{position:absolute;z-index:1;pointer-events:none;max-width:min(260px,calc(100% - 16px));white-space:pre-line;background:var(--bg);border:1px solid var(--ink);border-radius:8px;padding:4px 10px;font-size:13px;line-height:1.5;overflow-wrap:anywhere}
 
 /* 控制列 */
 .tabs{display:grid;grid-auto-flow:column;grid-auto-columns:minmax(0,1fr);margin-block:14px 10px;border:1px solid var(--line);border-radius:10px;overflow:hidden;max-width:640px}
@@ -78,6 +88,7 @@ body[data-view=parks] #legend u{width:16px;height:16px;border-radius:4px}
 #filters svg{width:14px;height:14px;fill:currentColor;flex:none}
 #filters button[aria-pressed=false] svg{fill:var(--p)}
 .tree-legend svg{width:12px;height:12px;flex:none}
+#overlay-legend svg{width:16px;height:16px}
 .hint{font-size:14px;color:var(--sub);margin:0 0 8px}
 
 /* 內容區塊 */

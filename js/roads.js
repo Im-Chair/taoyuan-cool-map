@@ -104,7 +104,8 @@
         }
         for (const r of g) { cx.strokeStyle = colorOf(r); cx.lineWidth = 2.6 * m; cx.beginPath(); map.line(r[9]); cx.stroke(); }
       }
-      if (map.dim && trees()) CM.trees.draw(cx, trees().groups, col, S, X, Y, W, H, ctx.treeState.bad);
+      if (ctx.treeState.on && trees()) CM.trees.draw(cx, trees().groups, col, S, X, Y, W, H, ctx.treeState.bad);
+      ctx.drawOverlays();
       drawCool();
     }
 
@@ -190,6 +191,7 @@
         }
         if (hit) { selName = ''; sel = hit; showCool(hit); map.redraw(); return; }
       }
+      if (ctx.overlayPick(x, y)) { selName = ''; sel = null; map.redraw(); return; }
       let hit = null, best = 16 / S;
       for (const r of roads) {
         if (!shown(r)) continue;
@@ -286,7 +288,7 @@
       if (!d.noHeat) html += para('跨區比較', '熱度一律和' + base + '比，外圍區「需要涼」很少，只代表比這個基準涼，不代表有樹蔭。');
       return '<section><div class="w"><h2>這張圖怎麼看</h2><div class="notes">' + html +
         '<p><strong>涼適點</strong>：本區戶外 ' + int(s.cool_out) + ' 處、室內 ' + int(s.cool_in) + ' 處，其中 ' + int(s.cool_water) + ' 處有飲水機。</p>' +
-        '<p id="tree-note"></p></div></div></section>';
+        '<p id="tree-note"></p>' + para('校園樹木', CM.text.schoolNote(d)) + para('受保護樹木與淨化區', CM.text.pointNote(d)) + para('喬木觀察紀錄', CM.text.obsNote(d)) + '</div></div></section>';
     }
 
     function treeNote() {

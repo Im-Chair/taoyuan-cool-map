@@ -14,7 +14,7 @@ if '--from' in a:
     del a[i:i + 2]
 cfg = a[0] if a else os.path.join(here, 'config.json')
 t0 = time.time()
-for f in ('10_parks.py', '20_roads.py', '25_canopy.py', '30_trees.py', '40_base.py', '50_output.py', '60_method.py', '90_verify.py'):
+for f in ('10_parks.py', '20_roads.py', '25_canopy.py', '30_trees.py', '35_school_trees.py', '36_point_layers.py', '40_base.py', '50_output.py', '60_method.py', '90_verify.py'):
     if int(f[:2]) < start:
         continue
     t = time.time()

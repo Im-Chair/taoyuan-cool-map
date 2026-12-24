@@ -46,6 +46,9 @@
     meta: d.meta, species: d.species, road: d.road, park: d.park, groups: CM.trees.bucket(d.pts)
   })));
 
+  /** 點位疊圖：打開時才下載 */
+  const overlay = (key, layer) => json(path(key, layer + '.json'));
+
   function bbox(lines) {
     const b = [1e9, 1e9, -1e9, -1e9];
     for (const p of lines) {
@@ -61,7 +64,7 @@
 
   CM.data = {
     index: () => json('data/index.json'),
-    roads, parks, trees,
+    roads, parks, trees, overlay,
     base: key => cached('base:' + key, () => json(path(key, 'base.json')).then(Object.fromEntries)),
     cool: key => json(path(key, 'cool.json')),
     veg: key => image(path(key, 'veg.png'))

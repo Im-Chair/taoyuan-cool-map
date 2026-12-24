@@ -47,6 +47,7 @@
 | `trees` `trees_gt` | 普查樹木株數；生長狀況 [良好, 枯死, 斷頭, 不良, 危木] |
 | `trees_road` `trees_park` | 已指派到本區路段／公園的株數（兩者可重複計同一株） |
 | `cool_out` `cool_in` `cool_water` | 涼適點：戶外、室內、有飲水機 |
+| `school_trees` `school_trees_schools` | 校園樹木株數（依座標分區）、本區範圍內有樹木點位的學校數（跨區的學校各區都算，全市不重複） |
 
 ## d/<區>/roads.json
 陣列，每列一段：
@@ -97,6 +98,27 @@
 - `pts`：`[x, y, 生長狀況]`，1 良好、2 枯死、3 斷頭、4 不良、5 危木。與原圖不同：不含樹種、胸徑、樹高。
 - `road`：與 roads.json **同索引**。0＝沒有；否則 `[株數, 每百公尺株數, [[樹種索引, 株數], 最多 3 種]]`。
 - `park`：與 parks.json **同索引**。0＝沒有；否則 `[株數, 樹種數, 固碳量合計（來源值，單位未註明）, [[樹種索引, 株數], 最多 5 種], [生長狀況 1–5 株數]]`。
+
+## d/<區>/school_trees.json
+校園樹木，只供地圖疊圖參考，不參與任何分級與樹蔭計算。打開疊圖時才需要載入。
+`{meta, species, schools, pts}`
+- `meta`：`source`、`fetched`、`n`。
+- `species`：樹種名稱陣列，依本區株數遞減。
+- `schools`：校名陣列。
+- `pts`：`[x, y, 樹種索引, 學校索引]`，有備註時多第 5 個元素（備註文字；來源為「無」或空白者省略，換行併成空格）。局部座標同 trees.json。
+- 分區以座標落在哪個區界為準，與來源資料的行政區欄可能不同；一所學校的樹可能分在兩區。
+
+## d/<區>/protected_trees.json、air_zones.json
+點位疊圖，只供參考，不參與分級。打開疊圖時才需要載入。局部座標同 trees.json。
+- `protected_trees.json`：`{meta, species, pts}`；`pts`：`[x, y, 樹種索引, 編號, 樹高 m, 胸高直徑 m, 胸高樹圍 m]`。不含地址。
+- `air_zones.json`：`{meta, type, pts}`；`pts`：`[x, y, 類型索引, 名稱, 維護管理單位, 地址, 核定面積原始字串]`。面積單位來源未明示。
+- 沒有資料的區 `pts` 為空陣列。`sum` 與 `city` 的 `protected_trees`、`air_zones` 是筆數。
+
+## d/<區>/tree_obs.json
+喬木觀察紀錄（非單株普查），只供疊圖參考。`{meta, species, pts}`
+- `species`：`[中文名, 學名]`，中文名可能為空字串。
+- `pts`：`[x, y, 紀錄陣列]`，同一座標合成一點；紀錄為 `[樹種索引, 日期, 授權, GBIF occurrence key（高公局紀錄為空字串）, 備註]`，新的在前。不含觀察者姓名。
+- `meta.n` 是紀錄筆數。`sum` 與 `city` 的 `tree_obs` 是筆數、`tree_obs_points` 是點數。
 
 ## d/<區>/cool.json
 `[名稱, x, y, 類型(0 室內／1 戶外), 冷氣, 飲水機, 座位, 廁所, 地址, 開放時間, 無障礙]`。前 10 欄同原市府 5 公里涼爽地圖，第 10 索引為新增。

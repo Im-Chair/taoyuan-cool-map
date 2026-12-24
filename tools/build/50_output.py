@@ -1,5 +1,5 @@
 # -*- coding: utf-8 -*-
-"""步驟 5：由中間表分級、算摘要，輸出 roads.json／parks.json／trees.json／index.json。
+"""步驟 5：由中間表分級、算摘要，輸出 roads.json／parks.json／trees.json／index.json（含步驟 3b 的校園樹木株數）。
 換樹蔭來源：在 config 的 extra 加入 CSV（id,新欄位），改 shade_field 與 thresholds，只重跑本步驟。"""
 import csv, glob, os, sys
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
@@ -137,12 +137,17 @@ def summary(R, Q, ks):
          'trees_road': sum(sum(TA['road'].get(r['id'], {}).values()) for r in R),
          'trees_park': sum(sum(TA['park'][p['id']][0].values()) for p in Q if p['id'] in TA['park']),
          'cool_out': sum(c[3] for k in ks for c in CO[k]), 'cool_in': sum(1 - c[3] for k in ks for c in CO[k]),
-         'cool_water': sum(c[5] for k in ks for c in CO[k])}
+         'cool_water': sum(c[5] for k in ks for c in CO[k]),
+         'school_trees': sum(SA['n'][k] for k in ks),
+         'school_trees_schools': len({s for k in ks for s in SA['schools'][k]})}
+    d.update({layer: sum(n[k] for k in ks) for layer, n in list(PL['n'].items()) + list(PL['points'].items())})
     return d
 
 
 PT = {k: jload(P['work'] + '/trees_%s.json' % k) for k in KEYS}
 CO = {k: jload(SITE + k + '/cool.json') for k in KEYS}
+SA = jload(P['work'] + '/school_trees_assign.json')
+PL = jload(P['work'] + '/point_layers.json')
 meta = {'source': '桃園市政府養護工程處 桃園市樹木普查資料庫 https://itree.oram.gov.tw', 'fetched': cfg['dates']['trees']}
 ds = []
 for k in KEYS:
@@ -188,7 +193,7 @@ for k in KEYS:
     pts = [list(to_local([(t[0], t[1])], o)[0]) + [t[2]] for t in PT[k]]
     sz = {'roads': jdump(rr, SITE + k + '/roads.json'), 'parks': jdump(pp, SITE + k + '/parks.json'),
           'trees': jdump({'meta': dict(meta, n=len(pts)), 'species': sp, 'pts': pts, 'road': rt, 'park': pt}, SITE + k + '/trees.json')}
-    for f in ('base.json', 'cool.json', 'veg.png'):
+    for f in ['base.json', 'cool.json', 'school_trees.json', 'veg.png'] + [layer + '.json' for layer in PL['n']]:
         sz[f.split('.')[0]] = os.path.getsize(SITE + k + '/' + f)
     b = DI.bb[k]
     ds.append({'key': k, 'name': NAME[k], 'origin': list(o), 'bounds': [math.floor(b[0] - o[0]), math.floor(o[1] - b[3]), math.ceil(b[2] - o[0]), math.ceil(o[1] - b[1])],
