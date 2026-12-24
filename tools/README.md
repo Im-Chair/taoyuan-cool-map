@@ -32,7 +32,7 @@
 | 校園樹木清冊 `taoyuan_school_trees.csv` | 教育部校園樹木資訊平台 https://edutreemap.moe.edu.tw/trees/ （本 repo 不含資料與擷取腳本，需另外取得；平台未載明授權條款） | `../edutree-data/taoyuan_school_trees.csv` |
 | 桃園市受保護樹木 | https://data.gov.tw/dataset/26129 （整理成含 `tree_id`、`species`、`district`、`height_m`、`dbh_m`、`girth_m`、`lon`、`lat` 的 UTF-8 CSV） | `../gov-tree-data/protected-trees/taoyuan_protected_trees.csv` |
 | 桃園市空氣品質淨化區 | https://data.gov.tw/dataset/25970 （原始 cp950 CSV；檔名不同時改 `air_zones_csv`） | `../gov-tree-data/air-purify-zones/raw/` |
-| 喬木觀察紀錄 `taoyuan_tree_observations.csv` | 國道植物生態調查資料 https://data.gov.tw/dataset/31289 與 https://www.gbif.org/ 開放授權紀錄整理而成（本 repo 不含資料與整理腳本）；欄位 `source`、`record_id`、`scientific_name`、`zh_name`、`lon`、`lat`、`date`、`license`、`note` | `../tree-obs-data/taoyuan_tree_observations.csv` |
+| 喬木觀察紀錄 `taoyuan_tree_observations.csv` | 國道植物生態調查資料 https://data.gov.tw/dataset/31289 與 https://www.gbif.org/ 的紀錄（CC BY-NC 4.0、CC0、CC BY 4.0；CC BY-NC 者不得作商業使用）整理而成（本 repo 不含資料與整理腳本）；欄位 `source`、`record_id`、`scientific_name`、`zh_name`、`lon`、`lat`、`date`、`license`、`note` | `../tree-obs-data/taoyuan_tree_observations.csv` |
 | 兩張原地圖（原市府 5 公里涼爽地圖、原中壢區公園地圖）與原點校準檔 | 本 repo 未收錄 | `../ab-site/`、`../ab-data/` |
 
 `35_school_trees.py` 用到的欄位（UTF-8，一列一棵樹）：`tree_no`、`school_id`、`school_name`、`district`、`species_name`、`lon`、`lat`（WGS84）、`note`。

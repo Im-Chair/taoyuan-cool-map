@@ -86,7 +86,7 @@
   function obsNote(d) {
     const s = d.sum;
     if (!s.tree_obs) return '本區沒有喬木觀察紀錄，不代表沒有樹。';
-    return '本區另有 ' + int(s.tree_obs) + ' 筆喬木觀察紀錄（分布在 ' + int(s.tree_obs_points) + ' 個點；高速公路局調查與 GBIF 開放授權紀錄），是觀察紀錄、不是普查。';
+    return '本區另有 ' + int(s.tree_obs) + ' 筆喬木觀察紀錄（分布在 ' + int(s.tree_obs_points) + ' 個點；高速公路局調查與 GBIF 紀錄），是觀察紀錄、不是普查。';
   }
 
   /* ---------- 等級名稱與定義：index.labels 優先，缺少時用資料規格的定義 ---------- */

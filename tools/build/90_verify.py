@@ -85,6 +85,14 @@ print('全市', c['school_trees'], '株', c['school_trees_schools'], '校；中�
 print('## 點位疊圖')
 PL = jload(P['work'] + '/point_layers.json')
 addresses = [t['address'].strip() for t in csv.DictReader(open(P['protected_trees_csv'], encoding='utf-8-sig')) if len(t['address'].strip()) >= 6]
+def near(k, x, y):    # 檔內座標取整到公尺，歸區用的是原座標；界線上的點容許 1 m
+    ok = DI.at(x, y) == k
+    if not ok and any(DI.at(x + dx, y + dy) == k for dx in (-1, 0, 1) for dy in (-1, 0, 1)):
+        log('界線 1 m 內', k, x, y)
+        return True
+    return ok
+
+
 for layer, counts in PL['n'].items():
     for k in KEYS:
         o = org[k]
@@ -96,7 +104,7 @@ for layer, counts in PL['n'].items():
         check(n == S['meta']['n'] == SUM[k]['sum'][layer] == counts[k], k + layer + ' 筆數')
         if grouped:
             check(len(S['pts']) == SUM[k]['sum'][layer + '_points'] == PL['points'][layer + '_points'][k], k + layer + ' 點數')
-        check(all(len(p) == (3 if grouped else 7) and all(type(v) is int for v in p[:2 if grouped else 3]) and DI.at(o[0] + p[0], o[1] - p[1]) == k for p in S['pts']), k + layer + ' 格式或界內')
+        check(all(len(p) == (3 if grouped else 7) and all(type(v) is int for v in p[:2 if grouped else 3]) and near(k, o[0] + p[0], o[1] - p[1]) for p in S['pts']), k + layer + ' 格式或界內')
         if layer == 'protected_trees':
             check(not any(a in b.decode('utf-8') for a in addresses), k + ' 受保護樹木檔不得含門牌')
     st = PL['stat'][layer]

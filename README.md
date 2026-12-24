@@ -58,7 +58,7 @@
 | 校園樹木 | 63,123 株（264 所學校有樹木點位） |
 | 受保護樹木 | 595 株 |
 | 空氣品質淨化區 | 158 處（含準淨化區） |
-| 喬木觀察紀錄 | 1,793 筆、857 個點（清冊 1,823 筆，另 30 筆落在市界外未上圖） |
+| 喬木觀察紀錄 | 7,409 筆、6,215 個點（清冊 7,876 筆，另 467 筆落在市界外未上圖） |
 | 涼適點 | 1,385 處（室內 1,269、戶外 116） |
 
 ## 已知限制
@@ -94,18 +94,21 @@
 | [校園樹木](https://edutreemap.moe.edu.tw/trees/) | 教育部校園樹木資訊平台 | 2026-12-24 取得 | 授權條款未載明 | 桃園市 273 校中 264 校有樹木點位，共 63,123 株。平台未載明授權條款，可否對外引用待向教育部確認。 |
 | [桃園市受保護樹木](https://data.gov.tw/dataset/26129) | 桃園市政府農業局 | 2026-12-24 取得 | 政府資料開放授權條款第1版 | 桃園市受保護樹木資料，共 595 株。座標基準來源未註明，視為 WGS84。 |
 | [桃園市空氣品質淨化區](https://data.gov.tw/dataset/25970) | 桃園市政府環境保護局 | 2026-12-24 取得 | 政府資料開放授權條款第1版 | 共 158 處。核定面積單位來源未明示，照原值顯示。 |
-| [喬木觀察紀錄](https://data.gov.tw/dataset/31289)（另見 [GBIF](https://www.gbif.org/)） | 交通部高速公路局、GBIF | 2026-12-24 取得 | 政府資料開放授權條款第1版；CC0、CC BY 4.0 | 國道植物生態調查資料 1,162 筆，GBIF 開放授權植物出現紀錄 661 筆（主要來自 iNaturalist Research-grade Observations、外來植物樣區調查、Pl@ntNet）。只挑出喬木，含人工判斷。GBIF 上非商用授權（CC BY-NC）的紀錄未納入。 |
+| [喬木觀察紀錄](https://data.gov.tw/dataset/31289)（另見 [GBIF](https://www.gbif.org/)） | 交通部高速公路局、GBIF | 2026-12-24 取得 | 政府資料開放授權條款第1版；CC BY-NC 4.0、CC0、CC BY 4.0 | 國道植物生態調查資料 1,162 筆，GBIF 植物出現紀錄 6,714 筆（CC BY-NC 4.0 6,053 筆、CC0 340 筆、CC BY 4.0 321 筆；主要來自 iNaturalist Research-grade Observations）。只挑出喬木，含人工判斷。標示 CC BY-NC 的紀錄不得作商業使用；每筆 GBIF 紀錄附原始連結。 |
 | [行政區與村里界](https://im-chair.github.io/taoyuan-urban-forest-map/) | 內政部國土測繪中心（經桃園市都市林圖資套疊工具） | 115 年 8 月版（529 里） | 未註明 | 內政部國土測繪中心村里界 115 年 8 月版 |
 
 道路、公園、水域等取自 Overture Maps／OpenStreetMap 的衍生資料，依 Open Database License（ODbL）提供。
 
 地表溫度分級圖層的來源註記為：「機關提供之熱點分級圖，圖資來源及可否對外引用待向機關確認」。
 
+本 repo 的 `data/d/*/tree_obs.json` 含 CC BY-NC 4.0 授權的紀錄，再利用時不得作商業使用，並須標示來源。
+
 ## 喬木觀察紀錄的資料集
 
 GBIF 紀錄來自下列資料集，網頁上每一筆 GBIF 紀錄另附原始紀錄連結：
 - [iNaturalist Research-grade Observations](https://www.gbif.org/dataset/50c9509d-22c7-4a22-a47d-8c48425ef4a7)
 - [Alien plant presence dataset from the point-radius plot surveys in 2010-2015 in Taiwan](https://www.gbif.org/dataset/e1f3be55-9f45-474c-8374-502b236e0ad0)
+- [台灣中油_生態地圖APP成果 The result of the ecological map APP from CPC Corporation Taiwan](https://www.gbif.org/dataset/c507b38c-4650-4db0-931d-43363f273578)
 - [Pl@ntNet automatically identified occurrences](https://www.gbif.org/dataset/14d5676a-2c54-4f94-9023-1e8dcd822aa0)
 - [Pl@ntNet observations](https://www.gbif.org/dataset/7a3679ef-5582-4aaa-81f0-8c2545cafc81)
 - [A global database for the distributions of crop wild relatives](https://www.gbif.org/dataset/07044577-bd82-4089-9f3a-f4a9d2170b2e)

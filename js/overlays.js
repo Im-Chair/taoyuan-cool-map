@@ -29,10 +29,11 @@
   // 喬木觀察紀錄：倒三角（和都市林套疊工具同一層一致），淺色模式深棕、深色模式米膚色，各加對比襯邊
   function triDown(c, x, y, r, col) {
     c.beginPath(); c.moveTo(x - r * 1.15, y - r * .7); c.lineTo(x + r * 1.15, y - r * .7); c.lineTo(x, y + r * 1.25); c.closePath();
-    c.lineJoin = 'round'; c.strokeStyle = col['--ob2']; c.lineWidth = 2.8; c.stroke();
+    c.lineJoin = 'round'; c.strokeStyle = col['--ob2']; c.lineWidth = Math.min(2.8, r * .65); c.stroke();
     c.fillStyle = col['--ob']; c.fill();
   }
-  const smallRadius = S => Math.max(4.2, Math.min(6.5, S * 9));
+  // 點很多（全市 6,000 多點）：縮小時跟著縮成小三角，放大才回到完整大小
+  const smallRadius = S => Math.max(2.2, Math.min(6.5, S * 9));
 
   const bigRadius = S => Math.max(6, Math.min(10, S * 14));
 
