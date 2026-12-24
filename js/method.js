@@ -7,7 +7,7 @@
   const TITLES = {
     shade: '樹蔭', green: '綠覆', heat: '熱度', priority: '優先降溫', thresholds: '門檻',
     parks: '公園', parks_rule: '公園範圍規則', match: '與原圖的吻合', agreement: '與原圖的吻合',
-    limits: '已知限制', limitations: '已知限制', road: '道路', park: '公園', note: '說明',
+    limits: '已知限制', overlays: '點位疊圖', limitations: '已知限制', road: '道路', park: '公園', note: '說明',
     n: '比對數', acc: '吻合率（%）', kappa: 'kappa'
   };
   const title = k => esc(TITLES[k] || k);
@@ -45,7 +45,8 @@
     const name = esc(s.name || '未命名資料');
     const parts = [s.provider, s.version_or_date, s.license].filter(Boolean).map(esc);
     return '<li><strong>' + (url ? '<a href="' + esc(url) + '">' + name + '</a>' : name) + '</strong>' +
-      (parts.length ? '：' + parts.join('，') : '') + (s.attribution ? '<br>' + esc(s.attribution) : '') + '</li>';
+      (parts.length ? '：' + parts.join('，') : '') + (s.attribution ? '<br>' + esc(s.attribution) : '') +
+      (Array.isArray(s.links) ? '<ul>' + s.links.filter(l => safeUrl(l.url)).map(l => '<li><a href="' + esc(l.url) + '">' + esc(l.name) + '</a></li>').join('') + '</ul>' : '') + '</li>';
   }
 
   function html(index) {

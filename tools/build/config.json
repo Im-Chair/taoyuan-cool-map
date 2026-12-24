@@ -9,6 +9,10 @@
   "gov": "../city/gov",
   "gov_raw": "../city/raw/gov",
   "trees_csv": "../itree-data/tree_inventory_detailed.csv",
+  "protected_trees_csv": "../gov-tree-data/protected-trees/taoyuan_protected_trees.csv",
+  "tree_obs_csv": "../tree-obs-data/taoyuan_tree_observations.csv",
+  "air_zones_csv": "../gov-tree-data/air-purify-zones/raw/桃園市空氣品質淨化區相關資訊_1150723-1.csv",
+  "school_trees_csv": "../edutree-data/taoyuan_school_trees.csv",
   "chm": "../city/raw/chm",
   "work": "../city/work",
   "site": "../city/site-data",
@@ -83,6 +87,6 @@
   "park_heat_diff_breaks": [-1.0, -0.3, 0.3, 1.0]
  },
  "dates": {
-  "overture": "2026-12-16", "gov": "2026-12-23", "trees": "2026-12-23", "worldcover": "2021", "canopy": "Meta CHM v2（2026-12-23 下載）", "lst": "2016–2025 年平均", "boundary": "115 年 8 月"
+  "overture": "2026-12-16", "gov": "2026-12-23", "trees": "2026-12-23", "school_trees": "2026-12-24", "protected_trees": "2026-12-24", "air_zones": "2026-12-24", "tree_obs": "2026-12-24", "worldcover": "2021", "canopy": "Meta CHM v2（2026-12-23 下載）", "lst": "2016–2025 年平均", "boundary": "115 年 8 月"
  }
 }

@@ -1,6 +1,6 @@
 # -*- coding: utf-8 -*-
 """步驟 6：驗證（只讀，不改資料）。與兩張原地圖比對、各區統計、抽樣反算座標、索引與 PNG 檢查。"""
-import os, random, sys
+import csv, json, os, random, sys
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from common import *  # noqa: E402,F403
 import compare  # noqa: E402
@@ -63,6 +63,45 @@ for k in KEYS:
 c = IX['city']
 print('全市', c['roads'], round(c['road_m'] / 1000), c['cat_pct'], round(c['pri_m'] / 1000), c['parks'], c['parks_named'], c['park_cls'], c['park_none'], '樹', c['trees'], '涼適點', c['cool_out'], c['cool_in'])
 check(sum(SUM[k]['sum']['trees'] for k in KEYS) == c['trees'], '樹木合計')
+
+print('## 校園樹木')
+SA = jload(P['work'] + '/school_trees_assign.json')
+for k in KEYS:
+    s, o = SUM[k]['sum'], org[k]
+    b = open(SITE + k + '/school_trees.json', 'rb').read()
+    S = json.loads(b.decode('utf-8'))
+    check(b[:3] != b'\xef\xbb\xbf' and len(b) == SUM[k]['bytes']['school_trees'], k + ' school_trees 檔案')
+    check(set(S) == {'meta', 'species', 'schools', 'pts'} and len(S['pts']) == S['meta']['n'] == s['school_trees'] == SA['n'][k], k + ' 校園樹木株數')
+    check(len(S['schools']) == s['school_trees_schools'], k + ' 校園樹木校數')
+    check(all(len(p) in (4, 5) and all(type(v) is int for v in p[:4]) and 0 <= p[2] < len(S['species']) and 0 <= p[3] < len(S['schools'])
+              and (len(p) == 4 or (type(p[4]) is str and p[4] and p[4] != '無')) for p in S['pts']), k + ' 校園樹木格式')
+    far = [p for p in random.sample(S['pts'], min(20, len(S['pts']))) if DI.at(o[0] + p[0], o[1] - p[1]) != k]
+    check(not far, k + ' 校園樹木界內 %s' % far[:3])
+    print(NAME[k], s['school_trees'], '株', s['school_trees_schools'], '校')
+total = sum(SUM[k]['sum']['school_trees'] for k in KEYS)
+check(total == c['school_trees'] == SA['stat']['總數'] - SA['stat'].get('市界外', 0), '校園樹木合計')
+print('全市', c['school_trees'], '株', c['school_trees_schools'], '校；中間表', SA['stat'])
+
+print('## 點位疊圖')
+PL = jload(P['work'] + '/point_layers.json')
+addresses = [t['address'].strip() for t in csv.DictReader(open(P['protected_trees_csv'], encoding='utf-8-sig')) if len(t['address'].strip()) >= 6]
+for layer, counts in PL['n'].items():
+    for k in KEYS:
+        o = org[k]
+        b = open(SITE + '%s/%s.json' % (k, layer), 'rb').read()
+        S = json.loads(b.decode('utf-8'))
+        check(b[:3] != b'\xef\xbb\xbf' and len(b) == SUM[k]['bytes'][layer], k + layer + ' 檔案')
+        grouped = layer + '_points' in PL['points']
+        n = sum(len(p[2]) for p in S['pts']) if grouped else len(S['pts'])
+        check(n == S['meta']['n'] == SUM[k]['sum'][layer] == counts[k], k + layer + ' 筆數')
+        if grouped:
+            check(len(S['pts']) == SUM[k]['sum'][layer + '_points'] == PL['points'][layer + '_points'][k], k + layer + ' 點數')
+        check(all(len(p) == (3 if grouped else 7) and all(type(v) is int for v in p[:2 if grouped else 3]) and DI.at(o[0] + p[0], o[1] - p[1]) == k for p in S['pts']), k + layer + ' 格式或界內')
+        if layer == 'protected_trees':
+            check(not any(a in b.decode('utf-8') for a in addresses), k + ' 受保護樹木檔不得含門牌')
+    st = PL['stat'][layer]
+    check(c[layer] == sum(counts.values()) == st['total'] - len(st['outside']), layer + ' 合計')
+    print(layer, c[layer], '界外', len(st['outside']), '與登記行政區不同', len(st['district_diff']), [counts[k] for k in KEYS])
 
 print('## 抽樣反算')
 for k in KEYS:

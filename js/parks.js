@@ -90,7 +90,8 @@
       }
       cx.globalAlpha = 1;
       if (sel) { cx.strokeStyle = col['--ink']; cx.lineWidth = 3; path(sel); cx.stroke(); }
-      if (map.dim && trees()) CM.trees.draw(cx, trees().groups, col, S, X, Y, W, H, ctx.treeState.bad);
+      if (ctx.treeState.on && trees()) CM.trees.draw(cx, trees().groups, col, S, X, Y, W, H, ctx.treeState.bad);
+      ctx.drawOverlays();
       if (pin) {
         cx.fillStyle = col['--p']; cx.strokeStyle = col['--bg']; cx.lineWidth = 3;
         cx.beginPath(); cx.arc(pin[0] * S + X, pin[1] * S + Y, 8, 0, 7); cx.stroke(); cx.fill();
@@ -171,6 +172,7 @@
 
     function pick(px, py) {
       if (!parks.length) return;
+      if (ctx.overlayPick(px, py)) { pin = null; sel = null; map.redraw(); return; }
       const x = (px - map.X) / map.S, y = (py - map.Y) / map.S;
       let hit = null, best = 12 / map.S;
       for (const p of parks) {
@@ -242,7 +244,7 @@
           '<p><strong>樹蔭</strong>：' + esc(CM.text.shadeMeaning(index)) + (CM.text.methodText(index, 'shade') ? '' : '公園以扣除水面後的面積計算。') + '</p>' +
           (d.noHeat ? '' : '<p><strong>地表溫度</strong>：衛星地表溫度的全市分級，圖上顯示與本區有名稱公園平均的級差，不是溫度數值，也不是氣溫。</p>') +
           '<p><strong>公園範圍</strong>：共 ' + int(s.parks) + ' 塊，其中 ' + int(s.parks - s.parks_named) + ' 塊沒有名稱，以淡色顯示，不列入清單與統計。範圍不是市府清冊，可能漏掉小公園。設施沒有標示不代表沒有。</p>' +
-          '<p id="park-tree-note"></p></div></div></section>';
+          '<p id="park-tree-note"></p><p><strong>校園樹木</strong>：' + esc(CM.text.schoolNote(d)) + '</p><p><strong>受保護樹木與淨化區</strong>：' + esc(CM.text.pointNote(d)) + '</p><p><strong>喬木觀察紀錄</strong>：' + esc(CM.text.obsNote(d)) + '</p></div></div></section>';
 
       const byId = id => document.getElementById(id);
       byId('park-q').oninput = e => { query = e.target.value.trim(); renderList(); };

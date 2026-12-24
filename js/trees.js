@@ -1,4 +1,4 @@
-// 普查樹木：分組與繪製（畫法、配色、形狀沿用原兩頁）
+// 普查樹木：分組與繪製（畫法、配色、形狀沿用原兩頁）；校園樹木另用黃色空心圓環
 (function (CM) {
   'use strict';
   const NAMES = ['良好', '枯死', '斷頭', '不良', '危木'];
@@ -61,5 +61,48 @@
     });
   }
 
-  CM.trees = { NAMES, bucket, draw };
+  /* ---------- 校園樹木：黃色圓環加深色外框，中心透空，和普查樹木的實心形狀分開 ---------- */
+  const schoolRadius = S => Math.max(2.8, Math.min(6.5, S * 8));
+  let sprite = null, spriteKey = '';
+
+  /** 圓環先畫在小畫布上，之後逐點貼圖（株數多時比逐點描邊快） */
+  function ringSprite(r, ratio, col) {
+    const key = [r, ratio, col['--s1'], col['--s2']].join();
+    if (key !== spriteKey) {
+      const lw = Math.max(1.6, r * .45), size = Math.ceil((r + lw / 2 + 1.5) * 2);
+      sprite = document.createElement('canvas');
+      sprite.width = sprite.height = Math.ceil(size * ratio);
+      sprite.size = sprite.width / ratio;
+      const c = sprite.getContext('2d');
+      c.setTransform(ratio, 0, 0, ratio, 0, 0);
+      c.beginPath(); c.arc(sprite.size / 2, sprite.size / 2, r, 0, 7);
+      c.strokeStyle = col['--s2']; c.lineWidth = lw + 2; c.stroke();
+      c.strokeStyle = col['--s1']; c.lineWidth = lw; c.stroke();
+      spriteKey = key;
+    }
+    return sprite;
+  }
+
+  function drawSchool(cx, pts, col, S, X, Y, W, H, selected) {
+    const r = schoolRadius(S), img = ringSprite(r, cx.getTransform().a, col), half = img.size / 2;
+    const cell = r * .7, seen = new Set(); // 縮小時同一小格只畫一個（格線跟著地圖走，平移不閃動）
+    for (const p of pts) {
+      const x = p[0] * S + X, y = p[1] * S + Y;
+      if (x < -10 || y < -10 || x > W + 10 || y > H + 10) continue;
+      if (r < 5) {
+        const c = Math.floor(p[0] * S / cell) * 100003 + Math.floor(p[1] * S / cell);
+        if (seen.has(c)) continue;
+        seen.add(c);
+      }
+      cx.drawImage(img, x - half, y - half, img.size, img.size);
+    }
+    if (selected) {
+      const x = selected[0] * S + X, y = selected[1] * S + Y;
+      cx.beginPath(); cx.arc(x, y, r + 5, 0, 7);
+      cx.strokeStyle = col['--bg']; cx.lineWidth = 5; cx.stroke();
+      cx.strokeStyle = col['--ink']; cx.lineWidth = 2.5; cx.stroke();
+    }
+  }
+
+  CM.trees = { NAMES, bucket, draw, drawSchool, schoolRadius };
 })(globalThis.CM = globalThis.CM || {});

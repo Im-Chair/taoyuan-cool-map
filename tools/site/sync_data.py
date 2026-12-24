@@ -2,7 +2,7 @@
 """把流程輸出（預設 ../city/site-data）複製到本 repo 的 data/（資料重算後重跑即可）。
 
 用法：python -I tools/site/sync_data.py [來源資料夾] [目的資料夾]
-只複製網站會用到的檔案（index.json 與 d/<區>/ 下的六個檔），並刪除目標端多出的檔案。
+只複製網站會用到的檔案（index.json 與 d/<區>/ 下的十個檔），並刪除目標端多出的檔案。
 """
 import hashlib
 import json
@@ -13,7 +13,7 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parents[2]
 SRC = Path(sys.argv[1]) if len(sys.argv) > 1 else ROOT.parent / "city" / "site-data"
 DST = Path(sys.argv[2]) if len(sys.argv) > 2 else ROOT / "data"
-FILES = ["roads.json", "parks.json", "base.json", "cool.json", "trees.json", "veg.png"]
+FILES = ["roads.json", "parks.json", "base.json", "cool.json", "trees.json", "school_trees.json", "protected_trees.json", "air_zones.json", "tree_obs.json", "veg.png"]
 
 
 def sha(path):

@@ -60,7 +60,33 @@
     return '全市約 ' + km(c.road_m) + '可步行道路中，需要涼占 ' + pct(p[4]) + '、走得涼占 ' + pct(p[1]) +
       '，優先降溫路段約 ' + km(c.pri_m) + '。有名稱的公園與綠地 ' + int(c.parks_named) +
       ' 座；住宅街道到最近一座的直線距離中位數約 ' + dist(c.d_any) + '，到樹蔭多的公園約 ' + dist(c.d_shade) +
-      '。普查樹木 ' + int(c.trees) + ' 株，涼適點 ' + int((c.cool_in || 0) + (c.cool_out || 0)) + ' 處。';
+      '。普查樹木 ' + int(c.trees) + ' 株，涼適點 ' + int((c.cool_in || 0) + (c.cool_out || 0)) + ' 處。' +
+      (c.school_trees ? '另有 ' + int(c.school_trees_schools) + ' 所學校的校園樹木 ' + int(c.school_trees) + ' 株，只供地圖疊圖參考。' : '');
+  }
+
+  /** 行政區頁的校園樹木說明（道路與公園共用） */
+  function schoolNote(d) {
+    const s = d.sum;
+    if (!s.school_trees) return d.name + '沒有校園樹木的點位資料。';
+    return '本區範圍內有 ' + int(s.school_trees) + ' 株校園樹木，來自 ' + int(s.school_trees_schools) +
+      ' 所學校（教育部校園樹木資訊平台的地圖點位，依座標分區）。打開「校園樹木」可在地圖上看位置，點樹看校名與樹種。' +
+      '這些點位只供疊圖參考，道路與公園的分類、樹蔭比例和其他數字都沒有用到。';
+  }
+
+  /** 受保護樹木與空氣品質淨化區（道路與公園共用） */
+  function pointNote(d) {
+    const s = d.sum, t = s.protected_trees, a = s.air_zones;
+    return (t ? '本區列管的受保護樹木有 ' + int(t) + ' 株' : '本區沒有列管的受保護樹木') + '；' +
+      (a ? '空氣品質淨化區（含準淨化區）有 ' + int(a) + ' 處' : '本區沒有空氣品質淨化區') + '。' +
+      (t || a ? '打開對應的按鈕可在地圖上看位置，點符號看細節。' : '') +
+      '這些點位依座標分區，只供疊圖參考，不影響道路與公園的分類和樹蔭比例。';
+  }
+
+  /** 喬木觀察紀錄（道路與公園共用） */
+  function obsNote(d) {
+    const s = d.sum;
+    if (!s.tree_obs) return '本區沒有喬木觀察紀錄，不代表沒有樹。';
+    return '本區另有 ' + int(s.tree_obs) + ' 筆喬木觀察紀錄（分布在 ' + int(s.tree_obs_points) + ' 個點；高速公路局調查與 GBIF 開放授權紀錄），是觀察紀錄、不是普查。';
   }
 
   /* ---------- 等級名稱與定義：index.labels 優先，缺少時用資料規格的定義 ---------- */
@@ -140,7 +166,7 @@
   }
 
   CM.text = {
-    roadTitle, parkTitle, roadSubtitle, parkSubtitle, walkHeadline, citySummary,
+    roadTitle, parkTitle, roadSubtitle, parkSubtitle, walkHeadline, citySummary, schoolNote, pointNote, obsNote,
     roadLabels, parkLabels, shadeMeaning, heatBase, methodText, warn
   };
 })(globalThis.CM = globalThis.CM || {});

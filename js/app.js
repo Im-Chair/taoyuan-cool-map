@@ -9,28 +9,101 @@
     box: $('map'), load: $('load'), info: $('info'), infoBody: $('info-body'),
     tabs: $('mode-tabs'), note: $('mode-note'), legend: $('legend'), filters: $('filters'), hint: $('hint'),
     treeBar: $('tree-bar'), treeOn: $('tree-on'), treeBad: $('tree-bad'), treeLegend: $('tree-legend'),
+    overlayLegend: $('overlay-legend'), tip: $('tip'),
     sections: $('sections'), districtNav: $('district-nav'), viewNav: $('view-nav')
   };
 
   // 樹木開關是跨區、跨檢視保留的偏好
   const treeState = { on: false, bad: false };
+  const overlayOn = {};
 
   function start(index) {
     const map = CM.createMap(ui.box, $('cv'));
     let current = null;   // 目前的檢視控制器
     let district = null;
     let trees = null;
+    const { LAYERS, nearest } = CM.overlays;
+    let loaded = {};      // 本區已載入的點位疊圖（打開才下載）
+    let picked = null;    // 資訊面板正在顯示的疊圖點 { key, p }
     let token = 0;        // 換頁後丟棄舊的非同步結果
 
     const ctx = {
       index, map, ui, treeState,
       trees: () => trees,
-      showInfo(html) { ui.infoBody.innerHTML = html; ui.info.hidden = false; ui.info.scrollTop = 0; },
-      hideInfo() { ui.info.hidden = true; ui.infoBody.innerHTML = ''; },
+      showInfo(html) { picked = null; ui.infoBody.innerHTML = html; ui.info.hidden = false; ui.info.scrollTop = 0; },
+      hideInfo() { picked = null; ui.info.hidden = true; ui.infoBody.innerHTML = ''; },
+      /** 疊在普查樹木之上 */
+      drawOverlays() {
+        for (const layer of LAYERS) {
+          if (!active(layer)) continue;
+          layer.draw(map.cx, loaded[layer.key], map, picked && picked.key === layer.key ? picked.p : null);
+        }
+      },
+      /** 點到疊圖的點就開資訊面板並回傳 true */
+      overlayPick(x, y) {
+        const hit = overlayAt(x, y);
+        if (!hit) { picked = null; return false; }
+        ctx.showInfo(hit.layer.info(loaded[hit.layer.key], hit.p));
+        picked = { key: hit.layer.key, p: hit.p };
+        return true;
+      },
       scrollToMap() {
         ui.box.scrollIntoView({ block: 'start', behavior: matchMedia('(prefers-reduced-motion:reduce)').matches ? 'auto' : 'smooth' });
       }
     };
+    /* ---------- 點位疊圖 ---------- */
+    const active = layer => !!overlayOn[layer.key] && !!loaded[layer.key];
+    /** 畫面座標附近的疊圖點；上層優先 */
+    function overlayAt(x, y) {
+      for (let i = LAYERS.length - 1; i >= 0; i--) {
+        const layer = LAYERS[i];
+        if (!active(layer) || map.S < layer.minScale) continue;
+        const lift = layer.lift ? layer.lift(map.S) : 0; // 路標符號畫在實際位置上方
+        const p = nearest(loaded[layer.key].pts, (x - map.X) / map.S, (y + lift - map.Y) / map.S, layer.hitRadius(map.S) / map.S);
+        if (p) return { layer, p };
+      }
+      return null;
+    }
+    map.onHover = (x, y) => {
+      const hit = x === null ? null : overlayAt(x, y);
+      ui.tip.hidden = !hit;
+      if (!hit) return;
+      ui.tip.textContent = hit.layer.tip(loaded[hit.layer.key], hit.p).join('\n');
+      ui.tip.style.left = Math.max(8, Math.min(x + 14, map.W - ui.tip.offsetWidth - 8)) + 'px';
+      ui.tip.style.top = Math.max(8, y + 16 + ui.tip.offsetHeight > map.H ? y - ui.tip.offsetHeight - 10 : y + 16) + 'px';
+    };
+    function loadOverlays() {
+      for (const layer of LAYERS) {
+        const key = layer.key;
+        if (!overlayOn[key] || !district || loaded[key] || !district.sum[key]) continue;
+        const mine = token;
+        CM.data.overlay(district.key, key).then(t => {
+          if (mine !== token) return;
+          loaded[key] = t;
+          syncTrees();
+        }).catch(e => {
+          console.warn(layer.name + '載入失敗', e);
+          if (mine !== token) return;
+          overlayOn[key] = false; // 讓按鈕彈回，再按一次即可重試
+          syncTrees();
+        });
+      }
+    }
+    const overlayButtons = LAYERS.map(layer => {
+      const b = document.createElement('button');
+      b.type = 'button'; b.textContent = layer.name; b.dataset.layer = layer.key; b.hidden = true;
+      b.style.order = layer.order || 0;
+      b.onclick = () => {
+        overlayOn[layer.key] = !overlayOn[layer.key];
+        ui.tip.hidden = true;
+        if (!overlayOn[layer.key] && picked && picked.key === layer.key) ctx.hideInfo();
+        syncTrees();
+        loadOverlays();
+      };
+      ui.treeBar.append(b);
+      return b;
+    });
+
     const views = { roads: CM.roads.create(ctx), parks: CM.parks.create(ctx) };
 
     /* ---------- 導覽 ---------- */
@@ -66,19 +139,28 @@
       }
     }
 
-    /* ---------- 普查樹木開關 ---------- */
+    /* ---------- 樹木疊圖開關 ---------- */
     function syncTrees() {
-      ui.treeBar.hidden = !trees;
+      // 本區沒有資料的圖層不顯示按鈕
+      const has = LAYERS.map(layer => !!(district && district.sum[layer.key]));
+      ui.treeBar.hidden = !trees && !has.some(Boolean);
+      ui.treeOn.hidden = !trees;
+      overlayButtons.forEach((b, i) => {
+        b.hidden = !has[i];
+        b.setAttribute('aria-pressed', !!overlayOn[LAYERS[i].key]);
+      });
+      const shown = LAYERS.filter(active);
+      ui.overlayLegend.hidden = !shown.length;
+      ui.overlayLegend.innerHTML = shown.map(l => '<span>' + l.swatch + l.name + '</span>').join('');
       ui.treeOn.setAttribute('aria-pressed', treeState.on);
       ui.treeBad.setAttribute('aria-pressed', treeState.bad);
-      ui.treeBad.hidden = !treeState.on;
+      ui.treeBad.hidden = !trees || !treeState.on;
       ui.treeLegend.hidden = !trees || !treeState.on;
-      map.dim = !!trees && treeState.on;
+      map.dim = !!trees && treeState.on || shown.length > 0;
       map.redraw();
     }
     ui.treeOn.onclick = () => { treeState.on = !treeState.on; syncTrees(); };
     ui.treeBad.onclick = () => { treeState.bad = !treeState.bad; syncTrees(); };
-
     /* ---------- 共用控制 ---------- */
     ui.tabs.onclick = e => { const b = e.target.closest('button'); if (b && !b.disabled && current) current.onTab(b.dataset.v); };
     ui.legend.onclick = e => { const b = e.target.closest('button'); if (b && current) current.onLegend(b); };
@@ -111,6 +193,7 @@
         view.ready(data);
         ui.load.hidden = true;
         map.redraw();
+        loadOverlays();
 
         CM.data.veg(d.key).then(im => { if (!stale()) { map.veg = im; map.redraw(); } })
           .catch(e => console.warn('綠覆蓋底圖載入失敗', e));
@@ -140,7 +223,9 @@
       ui.page.hidden = r.kind === 'city';
       updateNav(r);
       trees = null;
+      loaded = {};
       current = null;
+      ui.tip.hidden = true;
 
       if (r.kind === 'city') {
         district = null;

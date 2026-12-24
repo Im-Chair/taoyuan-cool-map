@@ -15,6 +15,8 @@
     ['有名稱公園（座）', s => s.parks_named, int],
     ['住宅街道到最近公園（中位數）', s => s.d_any, dist],
     ['普查樹木（株）', s => s.trees, int],
+    ['校園樹木（株）', s => s.school_trees, int],
+    ['受保護樹木（株）', s => s.protected_trees, int],
     ['涼適點（處）', s => sum(s.cool_in, s.cool_out), int]
   ];
 
