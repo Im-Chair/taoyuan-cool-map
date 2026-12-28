@@ -86,7 +86,8 @@
   function obsNote(d) {
     const s = d.sum;
     if (!s.tree_obs) return '本區沒有喬木觀察紀錄，不代表沒有樹。';
-    return '本區另有 ' + int(s.tree_obs) + ' 筆喬木觀察紀錄（分布在 ' + int(s.tree_obs_points) + ' 個點；高速公路局調查與 GBIF 紀錄），是觀察紀錄、不是普查。';
+    return '本區另有 ' + int(s.tree_obs) + ' 筆喬木觀察紀錄（分布在 ' + int(s.tree_obs_points) + ' 個點；' + (s.tree_obs_freeway ? '高速公路局調查與 ' : '') + 'GBIF 紀錄），是觀察紀錄、不是普查。' +
+      (s.tree_obs_freeway ? '其中高公局紀錄為 2009–2010 年調查，不代表現況。' : '');
   }
 
   const ha = v => Number(v).toLocaleString('en-US', { minimumFractionDigits: 1, maximumFractionDigits: 1 }) + ' 公頃';
