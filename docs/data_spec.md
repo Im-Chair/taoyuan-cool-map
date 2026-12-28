@@ -118,7 +118,7 @@
 喬木觀察紀錄（非單株普查），只供疊圖參考。`{meta, species, pts}`
 - `species`：`[中文名, 學名]`，中文名可能為空字串。
 - `pts`：`[x, y, 紀錄陣列]`，同一座標合成一點；紀錄為 `[樹種索引, 日期, 授權, GBIF occurrence key（高公局紀錄為空字串）, 備註]`，新的在前。不含觀察者姓名。
-- `meta.n` 是紀錄筆數。`sum` 與 `city` 的 `tree_obs` 是筆數、`tree_obs_points` 是點數。
+- `meta.n` 是紀錄筆數。`sum` 與 `city` 的 `tree_obs` 是筆數、`tree_obs_points` 是點數、`tree_obs_freeway` 是其中高公局的筆數。
 
 ## d/<區>/cool.json
 `[名稱, x, y, 類型(0 室內／1 戶外), 冷氣, 飲水機, 座位, 廁所, 地址, 開放時間, 無障礙]`。前 10 欄同原市府 5 公里涼爽地圖，第 10 索引為新增。

@@ -83,6 +83,8 @@ for layer, (pkey, read, group, source) in LAYERS.items():
             jdump({'meta': meta, 'species': [list(s) for s in names], 'pts': list(spots.values())}, P['site'] + '/d/%s/%s.json' % (k, layer))
             A['n'][layer][k] = len(R)
             A['points'][layer + '_points'][k] = len(spots)
+            if layer == 'tree_obs':                             # 高公局筆數（沒有 GBIF 編號者），說明文字要用
+                A['points'].setdefault('tree_obs_freeway', {})[k] = sum(not r[3]['rest'][2] for r in R)
     for k in (() if layer in GROUPED else KEYS):
         R = sorted(rows[k], key=lambda r: r[0])
         names = [s for s, _ in sorted(collections.Counter(r[3][group] for r in R).items(), key=lambda a: (-a[1], a[0]))]
