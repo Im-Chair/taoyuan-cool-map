@@ -88,6 +88,6 @@
   "park_heat_diff_breaks": [-1.0, -0.3, 0.3, 1.0]
  },
  "dates": {
-  "overture": "2026-12-16", "gov": "2026-12-23", "trees": "2026-12-23", "school_trees": "2026-12-24", "protected_trees": "2026-12-24", "air_zones": "2026-12-24", "tree_obs": "2026-12-24", "forest": "2026-12-24", "worldcover": "2021", "canopy": "Meta CHM v2（2026-12-23 下載）", "lst": "2016–2025 年平均", "boundary": "115 年 8 月"
+  "overture": "2026-12-16", "gov": "2026-12-23", "trees": "2026-12-23", "school_trees": "2026-12-24", "protected_trees": "2026-12-24", "air_zones": "2026-12-24", "tree_obs": "2026-12-24", "forest": "2026-12-24", "updated": "2026-12-28", "worldcover": "2021", "canopy": "Meta CHM v2（2026-12-23 下載）", "lst": "2016–2025 年平均", "boundary": "115 年 8 月"
  }
 }

@@ -3,14 +3,14 @@
 <head>
 <meta charset="utf-8">
 <title>桃園涼爽地圖</title>
-<meta name="claude:search" content="桃園涼爽地圖：全桃園 13 個行政區的互動地圖，一區一個分頁。道路檢視依樹蔭、行道樹密度與地表溫度分級上色並標出涼適點，公園檢視依樹蔭與地表溫度為公園上色，可篩選設施、搜尋與排序，都能疊上普查樹木；「全市」頁是 13 區比較表。可切換深淺色的 Canvas 地圖，又稱涼爽路徑圖、樹蔭地圖、都市熱島地圖。">
+<meta name="claude:search" content="桃園涼爽地圖：全桃園 13 個行政區的互動地圖，一區一個分頁。道路檢視依樹蔭、行道樹密度與地表溫度分級上色並標出涼適點，公園檢視依樹蔭與地表溫度為公園上色，可篩選設施、搜尋與排序，可套疊普查樹木、校園樹木、受保護樹木、喬木觀察紀錄、空氣品質淨化區與農業部森林圖層（只供參考）；「全市」頁是 13 區比較表。可切換深淺色的 Canvas 地圖，又稱涼爽路徑圖、樹蔭地圖、都市熱島地圖。">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@400;500;700;900&display=swap">
 <link rel="stylesheet" href="style.css">
 </head>
 <body data-view="roads">
 <header class="site">
-  <div class="w site-row"><a class="brand" href="#city">桃園涼爽地圖</a></div>
+  <div class="w site-row"><a class="brand" href="#city">桃園涼爽地圖</a><small id="updated"></small></div>
   <nav class="districts w" id="district-nav" aria-label="行政區"></nav>
   <nav class="views w" id="view-nav" aria-label="道路或公園" hidden>
     <a data-kind="roads" href="#taoyuan">道路</a>
@@ -23,7 +23,7 @@
 
   <!-- 全市比較頁 -->
   <div id="page-city" hidden>
-    <div class="w head"><h1 id="city-title">全桃園 13 區比較</h1><p id="city-summary"></p></div>
+    <div class="w head"><h1 id="city-title">全桃園 13 區比較</h1><p id="city-intro">這裡看桃園各區哪些路走得涼、哪些路該先降溫，以及公園的樹蔭。地圖還能套疊普查樹木、校園樹木、受保護樹木、喬木觀察紀錄、空氣品質淨化區與農業部森林圖層，這些只供參考，不列入道路與公園的分級。各資料調查年度不同，株數不能相加當作全市樹木總數；喬木觀察紀錄不是單株普查，含不得商業使用的 CC BY-NC 紀錄，詳見下方「資料與方法」。</p><p id="city-summary"></p></div>
     <div class="w">
       <p class="hint">點欄位名稱排序，點區名看地圖。表格可左右捲動。</p>
       <div class="table-wrap"><table id="city-table"></table></div>
@@ -55,6 +55,7 @@
       <p class="hint" id="mode-note" hidden></p>
       <div class="chips" id="legend"></div>
       <div class="chips" id="filters"></div>
+      <p class="hint" id="layer-note">下面的按鈕可在地圖上套疊樹木、空氣品質淨化區與森林資料；這些只供參考，不列入道路與公園的分級，各資料的限制見頁面下方說明。</p>
       <div class="chips" id="tree-bar" hidden>
         <button type="button" id="tree-on" aria-pressed="false">普查樹木</button>
         <button type="button" id="tree-bad" aria-pressed="false" hidden>只看有狀況的樹</button>
