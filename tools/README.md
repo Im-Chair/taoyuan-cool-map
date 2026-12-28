@@ -14,6 +14,7 @@
   edutree-data/ taoyuan_school_trees.csv
   gov-tree-data/ protected-trees/、air-purify-zones/raw/
   tree-obs-data/ taoyuan_tree_observations.csv
+  forest-data/  protection_forest、plantation、forest_type、forest_compartment 四個 .geojson
   ab-site/      兩張原地圖的網站資料
   ab-data/      calibration.json
   venv-chm/     Python 虛擬環境（numpy、rasterio）
@@ -33,6 +34,7 @@
 | 桃園市受保護樹木 | https://data.gov.tw/dataset/26129 （整理成含 `tree_id`、`species`、`district`、`height_m`、`dbh_m`、`girth_m`、`lon`、`lat` 的 UTF-8 CSV） | `../gov-tree-data/protected-trees/taoyuan_protected_trees.csv` |
 | 桃園市空氣品質淨化區 | https://data.gov.tw/dataset/25970 （原始 cp950 CSV；檔名不同時改 `air_zones_csv`） | `../gov-tree-data/air-purify-zones/raw/` |
 | 喬木觀察紀錄 `taoyuan_tree_observations.csv` | 國道植物生態調查資料 https://data.gov.tw/dataset/31289 與 https://www.gbif.org/ 的紀錄（CC BY-NC 4.0、CC0、CC BY 4.0；CC BY-NC 者不得作商業使用）整理而成（本 repo 不含資料與整理腳本）；欄位 `source`、`record_id`、`scientific_name`、`zh_name`、`lon`、`lat`、`date`、`license`、`note` | `../tree-obs-data/taoyuan_tree_observations.csv` |
+| 森林面圖層（4 個 GeoJSON，WGS84） | 農業部林業及自然保育署 https://data.gov.tw/dataset/9928 、/173018 、/57873 、/172388 ，先依 13 區切分，每個圖徵帶 `district`（區代碼）與 `area_ha`（本 repo 不含切分腳本） | `../forest-data/` |
 | 兩張原地圖（原市府 5 公里涼爽地圖、原中壢區公園地圖）與原點校準檔 | 本 repo 未收錄 | `../ab-site/`、`../ab-data/` |
 
 `35_school_trees.py` 用到的欄位（UTF-8，一列一棵樹）：`tree_no`、`school_id`、`school_name`、`district`、`species_name`、`lon`、`lat`（WGS84）、`note`。
@@ -64,6 +66,7 @@ python -I tools/site/sync_data.py                # 把 ../city/site-data 複製�
 | `30_trees.py` | 普查清冊、步驟 10、20 | `work/trees_<區>.json`、`tree_assign.json` | 否 |
 | `35_school_trees.py` | 校園樹木 CSV、界線 | `site-data/d/<區>/school_trees.json`、`work/school_trees_assign.json` | 否 |
 | `36_point_layers.py` | 受保護樹木 CSV、空氣品質淨化區 CSV、喬木觀察紀錄 CSV、界線 | `site-data/d/<區>/protected_trees.json`、`air_zones.json`、`tree_obs.json`、`work/point_layers.json` | 否 |
+| `37_forest_layers.py` | 森林面圖層 GeoJSON、界線 | `site-data/d/<區>/protection_forest.json`、`plantation.json`、`forest_type.json`、`forest_compartment.json`、`work/forest_layers.json` | 否 |
 | `40_base.py` | 界線、水域、鐵路、g10.bin、步驟 10 | `site-data/d/<區>/base.json`、`veg.png`、`cool.json` | 否 |
 | `50_output.py` | 步驟 10–40 | `roads.json`、`parks.json`、`trees.json`、`index.json` | 否 |
 | `60_method.py` | 輸出、兩張原地圖、`canopy_calibration.json`、`sources.json` | 在 `index.json` 補 `method`、`sources`、`labels` | 否 |

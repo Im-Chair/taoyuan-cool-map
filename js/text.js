@@ -61,6 +61,7 @@
       '，優先降溫路段約 ' + km(c.pri_m) + '。有名稱的公園與綠地 ' + int(c.parks_named) +
       ' 座；住宅街道到最近一座的直線距離中位數約 ' + dist(c.d_any) + '，到樹蔭多的公園約 ' + dist(c.d_shade) +
       '。普查樹木 ' + int(c.trees) + ' 株，涼適點 ' + int((c.cool_in || 0) + (c.cool_out || 0)) + ' 處。' +
+      forestCity(c) +
       (c.school_trees ? '另有 ' + int(c.school_trees_schools) + ' 所學校的校園樹木 ' + int(c.school_trees) + ' 株，只供地圖疊圖參考。' : '');
   }
 
@@ -87,6 +88,31 @@
     const s = d.sum;
     if (!s.tree_obs) return '本區沒有喬木觀察紀錄，不代表沒有樹。';
     return '本區另有 ' + int(s.tree_obs) + ' 筆喬木觀察紀錄（分布在 ' + int(s.tree_obs_points) + ' 個點；高速公路局調查與 GBIF 紀錄），是觀察紀錄、不是普查。';
+  }
+
+  const ha = v => Number(v).toLocaleString('en-US', { minimumFractionDigits: 1, maximumFractionDigits: 1 }) + ' 公頃';
+  const FORESTS = [['protection_forest', '保安林'], ['plantation', '國有林造林地'], ['forest_type', '林型分布'], ['forest_compartment', '國有林事業區林班']];
+
+  /** 全市頁：四個森林面圖層的全市面積 */
+  function forestCity(c) {
+    if (!FORESTS.some(([k]) => c[k])) return '';
+    return '農業部森林圖層（只供套疊參考，不列入涼爽路線計分）全市面積：' + FORESTS.map(([k, n]) => n + ' ' + ha(c[k + '_ha'])).join('、') + '。';
+  }
+
+  /** 行政區頁的森林圖層說明（道路與公園共用） */
+  function forestNote(d) {
+    const s = d.sum;
+    const types = Object.entries(s.forest_type_by || {});
+    const parts = FORESTS.map(([k, n]) => {
+      if (!s[k]) return n + '：本區無資料';
+      let text = n + ' ' + ha(s[k + '_ha']);
+      if (k === 'forest_type') text += '（' + types.slice(0, 3).map(([t, v]) => t + ' ' + ha(v)).join('、') + (types.length > 3 ? '等 ' + types.length + ' 種' : '') + '）';
+      return text;
+    });
+    return parts.join('；') + '。' + (FORESTS.some(([k]) => s[k]) ? '打開地圖下方「森林圖層」的按鈕可套疊查看，點範圍看細節。' : '') +
+      '來源為農業部林業及自然保育署（data.gov.tw 9928、173018、57873、172388，2026-12-24 下載）。' +
+      '林型圖是全國尺度調查、邊界經 25 公尺簡化，不適合宗地層級判讀；林班界由地籍宗地合併而來、不含宗地編號；面積是幾何簡化前的數字。' +
+      '這四層沒有納入涼爽路線的計分，只是套疊參考。';
   }
 
   /* ---------- 等級名稱與定義：index.labels 優先，缺少時用資料規格的定義 ---------- */
@@ -166,7 +192,7 @@
   }
 
   CM.text = {
-    roadTitle, parkTitle, roadSubtitle, parkSubtitle, walkHeadline, citySummary, schoolNote, pointNote, obsNote,
+    roadTitle, parkTitle, roadSubtitle, parkSubtitle, walkHeadline, citySummary, schoolNote, pointNote, obsNote, forestNote,
     roadLabels, parkLabels, shadeMeaning, heatBase, methodText, warn
   };
 })(globalThis.CM = globalThis.CM || {});

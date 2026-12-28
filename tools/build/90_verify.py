@@ -111,6 +111,28 @@ for layer, counts in PL['n'].items():
     check(c[layer] == sum(counts.values()) == st['total'] - len(st['outside']), layer + ' 合計')
     print(layer, c[layer], '界外', len(st['outside']), '與登記行政區不同', len(st['district_diff']), [counts[k] for k in KEYS])
 
+print('## 森林面圖層')
+FL = jload(P['work'] + '/forest_layers.json')
+BOUNDS = {d['key']: d['bounds'] for d in IX['districts']}
+for layer, counts in FL['n'].items():
+    src = C()
+    for f in jload(os.path.join(P['forest_dir'], layer + '.geojson'))['features']:
+        src[f['properties']['district']] += f['properties']['area_ha']
+    for k in KEYS:
+        b = open(SITE + '%s/%s.json' % (k, layer), 'rb').read()
+        S = json.loads(b.decode('utf-8'))
+        x0, y0, x1, y1 = BOUNDS[k]
+        ha = sum(f[0][-1] for f in S['feats'])
+        check(b[:3] != b'\xef\xbb\xbf' and len(b) == SUM[k]['bytes'][layer], k + layer + ' 檔案')
+        check(len(S['feats']) == S['meta']['n'] == SUM[k]['sum'][layer] == counts[k], k + layer + ' 圖徵數')
+        check(all(r and all(len(q) >= 6 and len(q) % 2 == 0 and x0 - 2 <= min(q[0::2]) and max(q[0::2]) <= x1 + 2
+                            and y0 - 2 <= min(q[1::2]) and max(q[1::2]) <= y1 + 2 for q in r) for _, r in S['feats']), k + layer + ' 座標界內')
+        if layer == 'forest_compartment':
+            check(bool(S['lines']) == bool(S['feats']) and all(len(q) >= 4 and x0 - 2 <= min(q[0::2]) and max(q[0::2]) <= x1 + 2
+                  and y0 - 2 <= min(q[1::2]) and max(q[1::2]) <= y1 + 2 for q in S['lines']), k + layer + ' 界線')
+        check(abs(ha - src[k]) <= .01 * src[k] and abs(SUM[k]['sum'][layer + '_ha'] - ha) < .1, k + layer + ' 面積 %.1f／%.1f' % (ha, src[k]))
+    print(layer, IX['city'][layer], '圖徵', IX['city'][layer + '_ha'], '公頃；來源', round(sum(src.values()), 1), '略去', len(FL['dropped'][layer]))
+
 print('## 抽樣反算')
 for k in KEYS:
     o = org[k]
