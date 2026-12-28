@@ -9,20 +9,24 @@
     box: $('map'), load: $('load'), info: $('info'), infoBody: $('info-body'),
     tabs: $('mode-tabs'), note: $('mode-note'), legend: $('legend'), filters: $('filters'), hint: $('hint'),
     treeBar: $('tree-bar'), treeOn: $('tree-on'), treeBad: $('tree-bad'), treeLegend: $('tree-legend'),
-    overlayLegend: $('overlay-legend'), tip: $('tip'),
+    overlayLegend: $('overlay-legend'), tip: $('tip'), forestBar: $('forest-bar'), forestLegend: $('forest-legend'),
     sections: $('sections'), districtNav: $('district-nav'), viewNav: $('view-nav')
   };
 
   // 樹木開關是跨區、跨檢視保留的偏好
   const treeState = { on: false, bad: false };
   const overlayOn = {};
+  const areaOn = {}; // 森林面圖層，預設全關
 
   function start(index) {
     const map = CM.createMap(ui.box, $('cv'));
     let current = null;   // 目前的檢視控制器
     let district = null;
     let trees = null;
-    const { LAYERS, nearest } = CM.overlays;
+    const { LAYERS, nearest, AREAS, areasAt, FOREST_TYPES } = CM.overlays;
+    let areaData = {};    // 本區已載入的森林面圖層
+    let areaState = {};   // 'loading'｜'error'
+    let areaInfo = false; // 資訊面板正在顯示森林面圖層
     let loaded = {};      // 本區已載入的點位疊圖（打開才下載）
     let picked = null;    // 資訊面板正在顯示的疊圖點 { key, p }
     let token = 0;        // 換頁後丟棄舊的非同步結果
@@ -30,7 +34,7 @@
     const ctx = {
       index, map, ui, treeState,
       trees: () => trees,
-      showInfo(html) { picked = null; ui.infoBody.innerHTML = html; ui.info.hidden = false; ui.info.scrollTop = 0; },
+      showInfo(html) { picked = null; areaInfo = false; ui.infoBody.innerHTML = html; ui.info.hidden = false; ui.info.scrollTop = 0; },
       hideInfo() { picked = null; ui.info.hidden = true; ui.infoBody.innerHTML = ''; },
       /** 疊在普查樹木之上 */
       drawOverlays() {
@@ -47,10 +51,78 @@
         picked = { key: hit.layer.key, p: hit.p };
         return true;
       },
+      /** 點到森林面圖層就開資訊面板並回傳 true；道路、公園、點位都沒點到才會呼叫 */
+      areaPick(x, y) {
+        const mx = (x - map.X) / map.S, my = (y - map.Y) / map.S, parts = [];
+        for (const layer of [...AREAS].reverse()) {
+          if (!areaActive(layer)) continue;
+          for (const f of areasAt(areaData[layer.key], mx, my)) parts.push(layer.info(f[0]));
+        }
+        if (!parts.length) return false;
+        ctx.showInfo(parts.join('<br><br>'));
+        areaInfo = true;
+        return true;
+      },
       scrollToMap() {
         ui.box.scrollIntoView({ block: 'start', behavior: matchMedia('(prefers-reduced-motion:reduce)').matches ? 'auto' : 'smooth' });
       }
     };
+    /* ---------- 森林面圖層 ---------- */
+    const areaActive = layer => !!areaOn[layer.key] && !!areaData[layer.key];
+    map.under = () => { for (const layer of AREAS) if (areaActive(layer)) layer.paint(map, areaData[layer.key]); };
+    function loadArea(key) {
+      if (!areaOn[key] || !district || !district.sum[key] || areaData[key] || areaState[key] === 'loading') return;
+      const mine = token;
+      areaState[key] = 'loading';
+      syncAreas();
+      CM.data.overlay(district.key, key).then(d => {
+        if (mine !== token) return;
+        areaData[key] = d;
+        delete areaState[key];
+        syncTrees();
+      }).catch(e => {
+        console.warn(key + ' 載入失敗', e);
+        if (mine !== token) return;
+        areaState[key] = 'error';
+        syncAreas();
+      });
+    }
+    const areaButtons = AREAS.map(layer => {
+      const b = document.createElement('button');
+      b.type = 'button'; b.dataset.area = layer.key;
+      b.onclick = () => {
+        const key = layer.key;
+        if (areaState[key] === 'error') delete areaState[key]; // 重試
+        else {
+          areaOn[key] = !areaOn[key];
+          if (!areaOn[key] && areaInfo) ctx.hideInfo();
+        }
+        syncTrees();
+        loadArea(key);
+      };
+      ui.forestBar.append(b);
+      return b;
+    });
+    function syncAreas() {
+      if (!district) return;
+      areaButtons.forEach((b, i) => {
+        const { key, name, swatch } = AREAS[i], none = !district.sum[key], state = areaState[key];
+        b.disabled = none;
+        b.setAttribute('aria-pressed', !none && !!areaOn[key]);
+        b.setAttribute('aria-busy', state === 'loading');
+        b.innerHTML = swatch + name + (none ? '（本區無資料）' : state === 'loading' ? '（載入中…）' : state === 'error' ? '（載入失敗，點此重試）' : '');
+      });
+      const shown = AREAS.filter(areaActive);
+      ui.forestLegend.hidden = !shown.length;
+      ui.forestLegend.innerHTML = shown.map(layer => {
+        if (layer.key !== 'forest_type') return '<span>' + layer.swatch + layer.name + '</span>';
+        const has = district.sum.forest_type_by || {};
+        return FOREST_TYPES.filter(t => t[0] in has).map(([type, color, dot]) =>
+          '<span><u' + (dot ? ' class="dot" style="--dot:var(' + dot + ');background-color:var(' + color + ')"' : ' style="background:var(' + color + ')"') +
+          '></u>林型：' + type + '</span>').join('');
+      }).join('');
+    }
+
     /* ---------- 點位疊圖 ---------- */
     const active = layer => !!overlayOn[layer.key] && !!loaded[layer.key];
     /** 畫面座標附近的疊圖點；上層優先 */
@@ -156,7 +228,8 @@
       ui.treeBad.setAttribute('aria-pressed', treeState.bad);
       ui.treeBad.hidden = !trees || !treeState.on;
       ui.treeLegend.hidden = !trees || !treeState.on;
-      map.dim = !!trees && treeState.on || shown.length > 0;
+      syncAreas();
+      map.dim = !!trees && treeState.on || shown.length > 0 || AREAS.some(areaActive);
       map.redraw();
     }
     ui.treeOn.onclick = () => { treeState.on = !treeState.on; syncTrees(); };
@@ -194,6 +267,7 @@
         ui.load.hidden = true;
         map.redraw();
         loadOverlays();
+        AREAS.forEach(layer => loadArea(layer.key));
 
         CM.data.veg(d.key).then(im => { if (!stale()) { map.veg = im; map.redraw(); } })
           .catch(e => console.warn('綠覆蓋底圖載入失敗', e));
@@ -224,6 +298,8 @@
       updateNav(r);
       trees = null;
       loaded = {};
+      areaData = {};
+      areaState = {};
       current = null;
       ui.tip.hidden = true;
 

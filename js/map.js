@@ -3,7 +3,8 @@
 (function (CM) {
   'use strict';
   const COLOR_VARS = ['ink', 'bg', 'sub', 'land', 'out', 'water', 'rail', 'mw', 'road', 'line',
-    'c0', 'c1', 'c2', 'c3', 'c4', 'c5', 'p', 't1', 't2', 't3', 't4', 't5', 'g1', 'g2', 'g3', 'g4', 'g5', 's1', 's2', 'pt1', 'pt2', 'az1', 'az2', 'ob', 'ob2'];
+    'c0', 'c1', 'c2', 'c3', 'c4', 'c5', 'p', 't1', 't2', 't3', 't4', 't5', 'g1', 'g2', 'g3', 'g4', 'g5', 's1', 's2', 'pt1', 'pt2', 'az1', 'az2', 'ob', 'ob2',
+    'fp', 'fa', 'fc', 'ft1', 'ft2', 'ft3', 'ft4', 'ft5', 'ft6', 'ft7'];
   const MAX_SCALE = 3;
 
   function createMap(box, canvas) {
@@ -96,6 +97,7 @@
       if (view.base && view.layer) {
         drawBase();
         cx.globalAlpha = 1;
+        if (view.under) view.under(view); // 森林面圖層
         view.layer.draw(view);
         view.layer.labels(view, labeler());
       }

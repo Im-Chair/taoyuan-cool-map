@@ -15,7 +15,11 @@ body{--bg:light-dark(#fff,#10181b);--ink:light-dark(#14262b,#eaf1f0);--sub:light
 /* 受保護樹木（星形）、空氣品質淨化區（六角形） */
 --pt1:light-dark(#00d6c4,#3cf2e0);--pt2:light-dark(#00302b,#000000);--az1:light-dark(#2b45ff,#6d80ff);--az2:light-dark(#000a4d,#000000);
 /* 喬木觀察紀錄（倒三角）與襯邊 */
---ob:light-dark(#6b320c,#f6cfae);--ob2:light-dark(#ffffff,#43200a)}
+--ob:light-dark(#6b320c,#f6cfae);--ob2:light-dark(#ffffff,#43200a);
+/* 森林面圖層：保安林（深藍綠粗框斜線）、造林地（紫實心）、林班（黑白虛線） */
+--fp:light-dark(#00606b,#4fd6d0);--fa:light-dark(#7b2ff2,#a466ff);--fc:light-dark(#111111,#ffffff);
+/* 林型：闊葉、竹、針葉、針闊、竹闊、待成林、裸露 */
+--ft1:light-dark(#6f83a8,#8fa3c9);--ft2:light-dark(#e58f8f,#e09090);--ft3:light-dark(#2f3e6b,#6f7fc4);--ft4:light-dark(#9c7a9f,#c4a0c7);--ft5:light-dark(#a8403c,#c4605a);--ft6:light-dark(#b0b0b0,#7d7d7d);--ft7:light-dark(#555555,#d0d0d0)}
 body[data-view=parks]{--bg:light-dark(#fff,#101a14);--ink:light-dark(#13291c,#eaf3ec);--sub:light-dark(#4d6155,#a6b9ac);--line:light-dark(#d5dfd8,#2c3c32);
 --land:light-dark(#f4f3ec,#18231c);--out:light-dark(#e4e4dc,#0d140f);--water:light-dark(#b3d8ea,#1e4457);--road:light-dark(#fff,#33433a);--mw:light-dark(#dcdad0,#4a5b50);--rail:light-dark(#8a8d88,#7f8d84);
 --c1:light-dark(#0b6b34,#3ecb78);--c2:light-dark(#5aa845,#2c8f4c);--c3:light-dark(#b9cf5b,#9aa83c);--c4:light-dark(#df5528,#ff7a4f);--c5:light-dark(#8d86a8,#8f88b5);--c0:light-dark(#c3ccbf,#46564b);--p:light-dark(#5b2da3,#cda2ff);
@@ -89,6 +93,13 @@ body[data-view=parks] #legend u{width:16px;height:16px;border-radius:4px}
 #filters button[aria-pressed=false] svg{fill:var(--p)}
 .tree-legend svg{width:12px;height:12px;flex:none}
 #overlay-legend svg{width:16px;height:16px}
+#forest-bar>span{border:0;padding-inline:0;color:var(--sub)}
+#forest-bar button[aria-pressed=true]{background:var(--ink);color:var(--bg);border-color:var(--ink);font-weight:700}
+#forest-bar button:disabled{opacity:.45;cursor:not-allowed}
+#forest-bar svg,#forest-legend svg{width:16px;height:16px;flex:none}
+#forest-bar button svg{background:var(--bg);border-radius:3px}
+#forest-legend u{width:14px;height:14px;border-radius:3px;flex:none;opacity:.8}
+#forest-legend u.dot{background-image:radial-gradient(var(--dot) 1.2px,transparent 1.6px);background-size:5px 5px}
 .hint{font-size:14px;color:var(--sub);margin:0 0 8px}
 
 /* 內容區塊 */

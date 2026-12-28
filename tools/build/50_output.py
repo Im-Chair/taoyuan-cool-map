@@ -141,6 +141,13 @@ def summary(R, Q, ks):
          'school_trees': sum(SA['n'][k] for k in ks),
          'school_trees_schools': len({s for k in ks for s in SA['schools'][k]})}
     d.update({layer: sum(n[k] for k in ks) for layer, n in list(PL['n'].items()) + list(PL['points'].items())})
+    for layer, n in FL['n'].items():                      # 森林面圖層：圖徵數與面積（公頃）
+        d[layer] = sum(n[k] for k in ks)
+        d[layer + '_ha'] = round(sum(FL['ha'][layer][k] for k in ks), 1)
+    by = collections.Counter()
+    for k in ks:
+        by.update(FL['types'][k])
+    d['forest_type_by'] = {t: round(v, 1) for t, v in sorted(by.items(), key=lambda a: (-a[1], a[0]))}
     return d
 
 
@@ -148,6 +155,7 @@ PT = {k: jload(P['work'] + '/trees_%s.json' % k) for k in KEYS}
 CO = {k: jload(SITE + k + '/cool.json') for k in KEYS}
 SA = jload(P['work'] + '/school_trees_assign.json')
 PL = jload(P['work'] + '/point_layers.json')
+FL = jload(P['work'] + '/forest_layers.json')
 meta = {'source': '桃園市政府養護工程處 桃園市樹木普查資料庫 https://itree.oram.gov.tw', 'fetched': cfg['dates']['trees']}
 ds = []
 for k in KEYS:
@@ -193,7 +201,7 @@ for k in KEYS:
     pts = [list(to_local([(t[0], t[1])], o)[0]) + [t[2]] for t in PT[k]]
     sz = {'roads': jdump(rr, SITE + k + '/roads.json'), 'parks': jdump(pp, SITE + k + '/parks.json'),
           'trees': jdump({'meta': dict(meta, n=len(pts)), 'species': sp, 'pts': pts, 'road': rt, 'park': pt}, SITE + k + '/trees.json')}
-    for f in ['base.json', 'cool.json', 'school_trees.json', 'veg.png'] + [layer + '.json' for layer in PL['n']]:
+    for f in ['base.json', 'cool.json', 'school_trees.json', 'veg.png'] + [layer + '.json' for layer in list(PL['n']) + list(FL['n'])]:
         sz[f.split('.')[0]] = os.path.getsize(SITE + k + '/' + f)
     b = DI.bb[k]
     ds.append({'key': k, 'name': NAME[k], 'origin': list(o), 'bounds': [math.floor(b[0] - o[0]), math.floor(o[1] - b[3]), math.ceil(b[2] - o[0]), math.ceil(o[1] - b[1])],

@@ -180,7 +180,9 @@
         const q = Math.min(distanceTo(p, x, y), Math.max(0, Math.hypot(p[F.x] - x, p[F.y] - y) - 4 / map.S));
         if (q < best || q === 0 && best === 0 && p[F.m2] < hit[F.m2]) { best = q; hit = p; }
       }
-      if (hit) { pin = null; show(hit); } else showNearest(x, y);
+      if (hit) { pin = null; show(hit); }
+      else if (ctx.areaPick(px, py)) { pin = null; sel = null; map.redraw(); }
+      else showNearest(x, y);
     }
 
     /* ---------- 控制列 ---------- */
@@ -244,7 +246,7 @@
           '<p><strong>樹蔭</strong>：' + esc(CM.text.shadeMeaning(index)) + (CM.text.methodText(index, 'shade') ? '' : '公園以扣除水面後的面積計算。') + '</p>' +
           (d.noHeat ? '' : '<p><strong>地表溫度</strong>：衛星地表溫度的全市分級，圖上顯示與本區有名稱公園平均的級差，不是溫度數值，也不是氣溫。</p>') +
           '<p><strong>公園範圍</strong>：共 ' + int(s.parks) + ' 塊，其中 ' + int(s.parks - s.parks_named) + ' 塊沒有名稱，以淡色顯示，不列入清單與統計。範圍不是市府清冊，可能漏掉小公園。設施沒有標示不代表沒有。</p>' +
-          '<p id="park-tree-note"></p><p><strong>校園樹木</strong>：' + esc(CM.text.schoolNote(d)) + '</p><p><strong>受保護樹木與淨化區</strong>：' + esc(CM.text.pointNote(d)) + '</p><p><strong>喬木觀察紀錄</strong>：' + esc(CM.text.obsNote(d)) + '</p></div></div></section>';
+          '<p id="park-tree-note"></p><p><strong>校園樹木</strong>：' + esc(CM.text.schoolNote(d)) + '</p><p><strong>受保護樹木與淨化區</strong>：' + esc(CM.text.pointNote(d)) + '</p><p><strong>喬木觀察紀錄</strong>：' + esc(CM.text.obsNote(d)) + '</p><p><strong>森林圖層</strong>：' + esc(CM.text.forestNote(d)) + '</p></div></div></section>';
 
       const byId = id => document.getElementById(id);
       byId('park-q').oninput = e => { query = e.target.value.trim(); renderList(); };
