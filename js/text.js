@@ -61,8 +61,7 @@
       '，優先降溫路段約 ' + km(c.pri_m) + '。有名稱的公園與綠地 ' + int(c.parks_named) +
       ' 座；住宅街道到最近一座的直線距離中位數約 ' + dist(c.d_any) + '，到樹蔭多的公園約 ' + dist(c.d_shade) +
       '。普查樹木 ' + int(c.trees) + ' 株，涼適點 ' + int((c.cool_in || 0) + (c.cool_out || 0)) + ' 處。' +
-      forestCity(c) +
-      (c.school_trees ? '另有 ' + int(c.school_trees_schools) + ' 所學校的校園樹木 ' + int(c.school_trees) + ' 株，只供地圖疊圖參考。' : '');
+      (c.school_trees ? '另有 ' + int(c.school_trees_schools) + ' 所學校的校園樹木 ' + int(c.school_trees) + ' 株，只供地圖疊圖參考。' : '') + forestCity(c);
   }
 
   /** 行政區頁的校園樹木說明（道路與公園共用） */

@@ -327,6 +327,7 @@
     }
 
     ui.boot.hidden = true;
+    if (index.dates && index.dates.updated) $('updated').textContent = '資料最後更新：' + index.dates.updated;
     addEventListener('hashchange', () => { route(); scrollTo(0, 0); });
     route();
     CM.debug = { map }; // 除錯與效能量測用

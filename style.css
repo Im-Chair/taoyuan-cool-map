@@ -37,6 +37,9 @@ button{cursor:pointer;background:none}
 
 /* 導覽 */
 .site{border-bottom:1px solid var(--line);padding-block:10px 8px}
+.site-row{display:flex;flex-wrap:wrap;align-items:baseline;justify-content:space-between;gap:0 14px}
+.site-row small{color:var(--sub);font-size:13px}
+#city-intro{margin-bottom:8px;color:var(--ink)}
 .brand{font-size:19px;font-weight:900;color:var(--ink);text-decoration:none}
 .districts{display:flex;gap:6px;overflow-x:auto;padding-block:8px 4px;scrollbar-width:thin}
 .districts a,.views a{display:flex;align-items:center;justify-content:center;flex:none;min-height:40px;border:1px solid var(--line);color:var(--ink);text-decoration:none;font-size:14px}
