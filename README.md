@@ -75,7 +75,7 @@
 - 樹冠高度是衛星影像推估，不是最新狀況，新種、移除或修剪過的樹可能沒有反映。
 - 樹冠資料中的 0 同時代表沒有樹與沒有資料，樹蔭可能低估。
 - 「有些樹蔭」是最不穩定的一級，本圖歸進來的路段只有約三分之一在原圖也是這一級。
-- 地表溫度分級是全市相對排名，不是氣溫；圖資來源及可否對外引用待向機關確認。
+- 地表溫度分級：機關提供之熱點分級圖，原始地表溫度資料由國立中央大學提供（Landsat 8／9 熱紅外影像，2016–2025年10年平均，原始解析度約30公尺；依第5、10、25、75、90、95百分位分成0–6級）；為相對排名，不是氣溫。授權條款未載明，對外引用前請先向提供單位確認。
 - 復興區沒有地表溫度資料，道路不分級，只顯示樹蔭與綠覆。
 - 綠覆把農地算進來，農業區的「旁邊有綠」多半是農田。
 - 公園範圍來自開放地圖，不是市府清冊，可能漏掉小公園；森林遊樂區與保護區沒有列入。
@@ -95,7 +95,7 @@
 | [Overture Maps（道路、公園範圍、水域、軌道、店家機構、車站）](https://docs.overturemaps.org/attribution/) | Overture Maps Foundation | 2026-12-16.0 | 道路、公園、水域、軌道為 ODbL；店家機構為 CDLA Permissive 2.0、Apache 2.0、CC0 1.0（依來源） | © OpenStreetMap contributors, Overture Maps Foundation. Available under the Open Database License. Data from TomTom. Places: Data from Meta, Microsoft, PinMeTo, Krick, RenderSEO, DAC, BrightQuery, Birdeye, Uberall, OpenTravel Alliance; Foursquare (Copyright 2024 Foursquare Labs, Inc. All rights reserved.); AllThePlaces. |
 | [Meta Canopy Height Maps v2（樹冠高度，約 1 公尺）](https://data.source.coop/tge-labs/meta-chm-v2/) | Meta（Data for Good）與 World Resources Institute | v2；2026-12-23 下載 | CC BY 4.0 | Meta（Data for Good）與 World Resources Institute；鏡像由 Taylor Geospatial Engine Labs 提供 |
 | [ESA WorldCover 2021（10 公尺土地覆蓋，計算綠覆）](https://esa-worldcover.org/) | European Space Agency | 2021 | CC BY 4.0 | © ESA WorldCover project 2021／Contains modified Copernicus Sentinel data (2021) processed by ESA WorldCover consortium |
-| [10 公尺地表溫度分級（0–6 級，2016–2025 年平均）](https://im-chair.github.io/taoyuan-urban-forest-map/) | 桃園市都市林圖資套疊工具（機關提供之熱點分級圖） | 2016–2025 年平均；工具資料日期 2026-12-10 | 未註明 | 機關提供之熱點分級圖，圖資來源及可否對外引用待向機關確認 |
+| [10 公尺地表溫度分級（0–6 級，2016–2025 年平均）](https://im-chair.github.io/taoyuan-urban-forest-map/) | 桃園市都市林圖資套疊工具（機關提供之熱點分級圖；原始地表溫度資料：國立中央大學，Landsat 8／9，2016–2025 年平均） | 2016–2025 年平均；工具資料日期 2026-12-10 | 未註明 | 機關提供之熱點分級圖，授權條款未載明，對外引用前請先向提供單位確認 |
 | [Cool map 涼適點點位](https://data.gov.tw/dataset/177893) | 環境部氣候變遷署 | 2026-12-23 更新、同日下載 | 政府資料開放授權條款-第1版 | 環境部氣候變遷署「Cool map涼適點點位」 |
 | [全國公廁建檔資料](https://data.gov.tw/dataset/30794) | 環境部環境管理署 | 2026-12-23 更新、同日下載 | 政府資料開放授權條款-第1版 | 環境部環境管理署「全國公廁建檔資料」 |
 | [桃園市公園（埤塘公園、特色遊戲場）](https://data.gov.tw/dataset/148726) | 桃園市政府工務局 | 2026-12-20 更新、2026-12-23 下載 | 政府資料開放授權條款-第1版 | 桃園市政府工務局「桃園市公園」 |
@@ -113,7 +113,7 @@
 
 道路、公園、水域等取自 Overture Maps／OpenStreetMap 的衍生資料，依 Open Database License（ODbL）提供。
 
-地表溫度分級圖層的來源註記為：「機關提供之熱點分級圖，圖資來源及可否對外引用待向機關確認」。
+地表溫度分級圖層的來源註記為：「機關提供之熱點分級圖，授權條款未載明，對外引用前請先向提供單位確認」。地表溫度：機關提供之熱點分級圖及村里平均地表溫度（本團隊2026年7月取得），原始地表溫度資料由國立中央大學提供，為 Landsat 8／9 熱紅外影像反演的2016–2025年10年平均（原始解析度約30公尺，不含復興區）；0–6級依第5、10、25、75、90、95百分位劃分，為相對排名，不是氣溫。影像月份與時段、授權條款未載明，對外引用前請先向提供單位確認。衛星與期間出自團隊內部的分析文件，原始交付檔本身沒有附方法說明。
 
 本 repo 的 `data/d/*/tree_obs.json` 含 CC BY-NC 4.0 授權的紀錄，再利用時不得作商業使用，並須標示來源。
 
